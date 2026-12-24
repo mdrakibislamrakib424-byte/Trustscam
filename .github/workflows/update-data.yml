@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "0 2 * * *"      # every day at 02:00 UTC
   workflow_dispatch: {}       # lets you run it manually from the Actions tab
+  push:
+    paths:
+      - "source/manual.txt"   # runs automatically when you edit the manual list
 
 permissions:
   contents: write
@@ -20,8 +23,17 @@ jobs:
 
       - name: Download feeds
         env:
-          URLHAUS_KEY: ${{ secrets.URLHAUS_KEY }}   # optional, free key from auth.abuse.ch
+          URLHAUS_KEY: ${{ secrets.URLHAUS_KEY }}
         run: python3 fetch_all.py
+
+      - name: Pull user reports
+        env:
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+        run: python3 pull_reports.py
+
+      - name: Merge manual entries
+        run: python3 add_manual.py
 
       - name: Build data files
         run: python3 build_data.py
@@ -30,6 +42,7 @@ jobs:
         run: |
           git config user.name "trustscan-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add source/reports.json data
-          git diff --cached --quiet || git commit -m "Daily data update"
+          git add source data
+          git diff --cached --quiet || git commit -m "Data update"
+          git pull --rebase
           git push

@@ -41,23 +41,43 @@ CAT_BN: dict[str, str] = {en: bn for bn, en in CAT_EN.items()}
 
 def normalize(rtype: str, raw: str) -> str:
     """Must match normalize() in the website exactly."""
-    s: str = raw.strip().lower()
     if rtype == "url":
-        s = re.sub(r"^https?://", "", s)
-        s = re.sub(r"^www\.", "", s)
-        s = s.split("/")[0]
-    elif rtype == "phone":
+        # host (lower case) + path (case kept); no scheme, www, query, fragment or trailing slash
+        r = re.sub(r"^https?://", "", raw.strip(), flags=re.I)
+        r = re.sub(r"^www\.", "", r, flags=re.I)
+        r = r.split("#")[0].split("?")[0]
+        host, sep, path = r.partition("/")
+        return host.lower() + re.sub(r"/+$", "", sep + path)
+    s: str = raw.strip().lower()
+    if rtype == "phone":
         s = re.sub(r"\D", "", s)
         s = re.sub(r"^880", "0", s)
     elif rtype in ("profile", "page"):
-        s = re.sub(r"^https?://(www\.)?", "", s)
-        s = re.sub(r"/$", "", s)
+        s = re.sub(r"^https?://(www\.|m\.|web\.|mobile\.|mbasic\.)?", "", s).split("#")[0]
+        if "/profile.php" not in s:
+            s = s.split("?")[0]
+        s = re.sub(r"/+$", "", s)
+        s = re.sub(r"^fb\.com/", "facebook.com/", s)
+    elif rtype == "app":
+        m = re.search(r"[?&]id=([a-z0-9._]+)", s)
+        if m:
+            s = m.group(1)
     return s
 
 
 def shard_key(rtype: str, value: str) -> str:
     """Must match shardKey() in the website exactly."""
     return value[:3] if rtype == "phone" else value[:2]
+
+
+def mask(rtype: str, v: str) -> str:
+    """Phone numbers and emails are only shown partly in the public browse lists."""
+    if rtype == "phone" and len(v) > 6:
+        return v[:3] + "*" * (len(v) - 6) + v[-3:]
+    if rtype == "email" and "@" in v:
+        local, _, domain = v.partition("@")
+        return local[:1] + "***@" + domain
+    return v
 
 
 def load_reports(path: Path) -> list[dict[str, Any]]:
@@ -133,10 +153,24 @@ def main() -> None:
     trending = [
         {"bn": CAT_BN.get(en, en), "en": en, "n": n} for en, n in counts.most_common(6)
     ]
+    # Browse lists: one compact file per category -> [[value, weight], ...] sorted A-Z.
+    weights: dict[tuple[str, str], int] = defaultdict(int)
+    for r in unique:
+        weights[(r["t"], r["v"])] += r["w"]
+    counts: dict[str, int] = {}
+    for rtype in sorted(VALID_TYPES):
+        items = sorted((mask(rtype, v), w) for (t, v), w in weights.items() if t == rtype)
+        if not items:
+            continue
+        counts[rtype] = len(items)
+        folder = OUT / rtype
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "list.json").write_text(
+            json.dumps([[v, w] for v, w in items], ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     OUT.mkdir(exist_ok=True)
     (OUT / "trending.json").write_text(json.dumps(trending, ensure_ascii=False), encoding="utf-8")
     (OUT / "meta.json").write_text(
-        json.dumps({"updated": date.today().isoformat(), "total": len(unique)}), encoding="utf-8"
+        json.dumps({"updated": date.today().isoformat(), "total": len(unique), "counts": counts}), encoding="utf-8"
     )
     print(f"Done: {len(unique)} reports, {len(shards)} shard files, {len(trending)} trending items.")
 

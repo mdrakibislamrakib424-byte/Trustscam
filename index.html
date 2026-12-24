@@ -118,6 +118,9 @@ dialog{max-width:640px;width:calc(100% - 32px);border:1px solid var(--line);bord
 dialog h2{margin-top:0}dialog p{color:var(--muted)}
 .flinks{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px}.linkbtn{background:none;border:0;color:var(--ink);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
 .badge{margin-right:6px}
+.blist{list-style:none;margin:12px 0;padding:0;display:grid;gap:6px}
+.bitem{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer}
+.bitem:disabled{cursor:default}.bitem span:first-child{overflow-wrap:anywhere}
 /* Report form */
 form.report{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:14px}
 label{display:grid;gap:5px;font-weight:500;font-size:15.5px}
@@ -192,6 +195,17 @@ footer{margin-top:60px;padding:26px 0 34px;border-top:1px solid var(--line);colo
     </div>
   </section>
 
+  <section id="browse">
+    <h2 data-i="brH"></h2><p class="sub" data-i="brS"></p>
+    <div class="tabs" id="brTabs" role="group"></div>
+    <div id="brPanel" hidden>
+      <div class="row"><input id="brQ" type="search" autocomplete="off"><button class="btn alt" id="brClr" type="button" data-i="clr"></button></div>
+      <p class="meta" id="brCount"></p>
+      <ul class="blist" id="brList"></ul>
+      <button class="btn alt" id="brMore" type="button" data-i="brMore"></button>
+    </div>
+  </section>
+
   <section id="batch">
     <h2 data-i="bH"></h2><p class="sub" data-i="bS"></p>
     <div class="tool">
@@ -222,6 +236,10 @@ footer{margin-top:60px;padding:26px 0 34px;border-top:1px solid var(--line);colo
       <label><span data-i="rCat"></span><select id="rCat"></select></label>
       <label><span data-i="rEv"></span><input id="rEvidence" type="url" placeholder="https://"></label>
       <label><span data-i="rDesc"></span><textarea id="rText" maxlength="500"></textarea></label>
+      <label><span data-i="rImg"></span><input id="rImage" type="file" accept="image/*"></label>
+      <p class="meta" id="rImgInfo"></p>
+      <label><span data-i="rWa"></span><input id="rWhatsapp" type="tel" inputmode="tel" placeholder="01XXXXXXXXX"></label>
+      <div id="tsBox"></div>
       <button class="btn" type="submit" data-i="rBtn"></button>
       <div id="toast" role="status"></div>
     </form>
@@ -301,11 +319,26 @@ const esc = (s) => { const d = document.createElement("div"); d.textContent = s;
 
 /** Normalize input so it matches stored data. */
 function normalize(type, raw) {
+  if (type === "url") {
+    // host (lower case) + path (case kept), without scheme, www, query, fragment or trailing slash
+    const r = raw.trim().replace(/^https?:\/\//i, "").replace(/^www\./i, "").split("#")[0].split("?")[0];
+    const i = r.indexOf("/");
+    return (i < 0 ? r : r.slice(0, i)).toLowerCase() + (i < 0 ? "" : r.slice(i).replace(/\/+$/, ""));
+  }
   let s = raw.trim().toLowerCase();
-  if (type === "url") s = s.replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0];
   if (type === "phone") s = s.replace(/\D/g, "").replace(/^880/, "0");
-  if (type === "profile" || type === "page") s = s.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+  if (type === "profile" || type === "page") {
+    s = s.replace(/^https?:\/\/(www\.|m\.|web\.|mobile\.|mbasic\.)?/, "").split("#")[0];
+    if (!/\/profile\.php/.test(s)) s = s.split("?")[0];
+    s = s.replace(/\/+$/, "").replace(/^fb\.com\//, "facebook.com/");
+  }
+  if (type === "app") { const m = s.match(/[?&]id=([a-z0-9._]+)/); if (m) s = m[1]; }
   return s;
+}
+/** A listed host matches every page on it; a listed full link matches only that page. */
+function matchHits(type, v, shard) {
+  const host = v.split("/")[0];
+  return shard.filter((r) => r && (r.v === v || (type === "url" && r.v === host)));
 }
 /** Shard key keeps each data file small. */
 const shardKey = (type, v) => (type === "phone" ? v.slice(0, 3) : v.slice(0, 2));
@@ -341,15 +374,16 @@ async function onSearch(e) {
   if (!v) { $("result").innerHTML = `<p class="meta">${T[lang].empty}</p>`; return; }
   $("result").innerHTML = '<div class="skel"></div>';
   const shard = await loadShard(cur, shardKey(cur, v));
-  render(v, shard.filter((r) => r && r.v === v), false);
-  addAnalysis(cur, v, /** @type {HTMLInputElement} */ ($("q")).value);
+  const hits = matchHits(cur, v, shard);
+  render(v, hits, false);
+  addAnalysis(cur, v, /** @type {HTMLInputElement} */ ($("q")).value, hits.reduce((a, r) => a + (Number(r.w) || 1), 0));
 }
 function onDemo() {
   render("fake-offer-shop.xyz", lang === "bn"
     ? [{c:"ভুয়া অনলাইন শপ",d:"অগ্রিম টাকা নিয়ে পণ্য পাঠায়নি।"},{c:"ফিশিং / ভুয়া লগইন",d:"ভুয়া লগইন পেজে পাসওয়ার্ড চেয়েছে।"},{c:"ভুয়া পেমেন্ট / বিকাশ-নগদ",d:"ডেলিভারি চার্জের নামে টাকা নিয়েছে।"}]
     : [{c:"Fake online shop",d:"Took advance payment and never shipped."},{c:"Phishing / fake login",d:"Asked for a password on a fake login page."},{c:"Fake payment / bKash-Nagad",d:"Collected a delivery fee, then vanished."}], true);
 }
-async function onReport(e) {
+async function onReportLocal(e) {
   e.preventDefault();
   const type = /** @type {HTMLSelectElement} */ ($("rType")).value;
   const v = normalize(/** @type {CheckType} */ (type), /** @type {HTMLInputElement} */ ($("rValue")).value);
@@ -370,8 +404,8 @@ function apply() {
   $("langBtn").textContent = lang === "bn" ? "EN" : "বাং";
   $("tabs").innerHTML = TYPES.map((k) => `<button class="tab" data-type="${k}" aria-pressed="${k === cur}">${t.type[k]}</button>`).join("");
   $("chGrid").innerHTML = TYPES.map((k) => `<button class="card btn-card" data-go="${k}"><b>${t.type[k]}</b><span>${t.desc[k]}</span></button>`).join("");
-  $("rType").innerHTML = TYPES.map((k) => `<option value="${k}">${t.type[k]}</option>`).join("");
-  $("rCat").innerHTML = t.cats.map((c) => `<option>${c}</option>`).join("");
+  $("rType").innerHTML = `<option value="auto">${t.rAuto}</option>` + TYPES.map((k) => `<option value="${k}">${t.type[k]}</option>`).join("");
+  $("rCat").innerHTML = t.cats.map((c, i) => `<option value="${CAT_CODES[i]}">${c}</option>`).join("");
   /** @type {HTMLInputElement} */ ($("q")).placeholder = t.ph[cur];
   $("result").innerHTML = "";
   renderExtras();
@@ -434,6 +468,7 @@ const officialOf = (h, b) => h === b + ".com" || h.endsWith("." + b + ".com") ||
 
 /** Rule-based, explainable pre-check that runs fully in the browser. */
 function precheck(type, v, raw) {
+  if (type === "url") v = v.split("/")[0]; // structural checks look at the host only
   const s = [];
   if (type === "url") {
     if (/^\d{1,3}(\.\d{1,3}){3}$/.test(v)) s.push(sg("bad","ডোমেইনের বদলে IP ঠিকানা ব্যবহার হয়েছে","Uses a raw IP address instead of a domain"));
@@ -469,14 +504,18 @@ function precheck(type, v, raw) {
   return { s, score };
 }
 
-function addAnalysis(type, v, raw) {
-  const t = T[lang], { s, score } = precheck(type, v, raw);
+function addAnalysis(type, v, raw, dbWt = 0) {
+  const t = T[lang], pre = precheck(type, v, raw);
+  // A database listing outranks the structural estimate, so the two never contradict each other.
+  const s = pre.s.filter((x) => !(dbWt > 0 && x.l === "ok"));
+  if (dbWt > 0) s.unshift(sg("bad", "বিশ্বস্ত থ্রেট ডাটায় ফিশিং হিসেবে তালিকাভুক্ত", "Listed as phishing in trusted threat data"));
+  const score = dbWt >= 3 ? Math.max(pre.score, 90) : dbWt > 0 ? Math.max(pre.score, 55) : pre.score;
   const lvl = score >= 45 ? "bad" : score >= 15 ? "warn" : "safe";
   const box = document.querySelector(".verdict");
   if (!box) return;
   const cnt = box.querySelector(".pill") ? box.querySelector(".pill").textContent : "";
   box.insertAdjacentHTML("beforeend", `<div class="ana"><h3>${t.anaH}</h3><div class="score ${lvl}"><b>${num(score)}/100</b><span>${t.anaS}</span></div>
-    <ul class="sig">${s.map((x) => `<li class="${x.l}">${esc(x[lang])}</li>`).join("")}</ul><p class="meta">${t.anaN}</p>
+    <ul class="sig">${s.map((x) => `<li class="${x.l}">${esc(x[lang])}</li>`).join("")}</ul><p class="meta">${dbWt >= 3 ? (lang === "bn" ? "এই লিংকে কোনো তথ্য বা টাকা দেবেন না। সাম্প্রতিক ডাটায় এটি প্রতারণার ঝুঁকিতে তালিকাভুক্ত।" : "Do not enter details or pay on this link. It is currently listed as a fraud risk in recent threat data.") : t.anaN}</p>
     <p class="meta">${t.checkedAt}: ${new Date().toLocaleString(lang === "bn" ? "bn-BD" : "en-GB")}</p>
     <div class="btnrow" style="margin-top:10px"><button class="btn alt" type="button" id="cpBtn">${t.copy}</button><button class="btn alt" type="button" id="shBtn">${t.shareB}</button><button class="btn alt" type="button" id="apBtn">${t.appealB}</button></div></div>`);
   $("cpBtn").addEventListener("click", async () => {
@@ -587,7 +626,7 @@ async function runBatch() {
   const rows = [];
   for (const raw of lines) {
     const type = guessType(raw), v = normalize(type, raw);
-    const hits = (await loadShard(type, shardKey(type, v))).filter((r) => r && r.v === v);
+    const hits = matchHits(type, v, await loadShard(type, shardKey(type, v)));
     const { score } = precheck(type, v, raw);
     const wt = hits.reduce((a, r) => a + (Number(r.w) || 1), 0);
     const lvl = wt >= 3 || score >= 45 ? "bad" : wt || score >= 15 ? "warn" : "safe";
@@ -698,6 +737,8 @@ async function renderMore() {
   $("dataDate").textContent = t.dataUpd + ": " + (m && m.updated ? m.updated : "—");
   const list = Array.isArray(tr) ? tr.slice(0, 6) : [];
   $("trSub").textContent = list.length ? t.trS : t.trNone;
+  metaCounts = (m && m.counts) || {};
+  renderBrTabs();
   $("trGrid").innerHTML = list.map((x) => `<div class="card"><b>${esc(x[lang] || x.en || x.bn || "")}</b><span>${num(x.n || 0)} ${t.cRep}</span></div>`).join("");
 }
 document.addEventListener("click", (e) => {
@@ -715,7 +756,150 @@ if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: re
   const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { threshold: 0.08 });
   document.querySelectorAll("main section").forEach((s) => { s.classList.add("rv"); io.observe(s); });
 }
+/* ================= Report intake (Cloudflare Worker) and category browser ================= */
+// Fill these two after the Cloudflare setup. While REPORT_ENDPOINT is empty, the form only copies the report.
+const CONFIG = { REPORT_ENDPOINT: "", TURNSTILE_SITE_KEY: "" };
+const CAT_CODES = ["shop", "phish", "loan", "pay", "other"];
+Object.assign(T.bn, {
+  rAuto: "স্বয়ংক্রিয় (নিজে বেছে নেবে)", rImg: "প্রমাণের ছবি (ঐচ্ছিক, নিজে থেকে ১০০ KB-তে ছোট হবে)", rWa: "আপনার WhatsApp নম্বর (ঐচ্ছিক, প্রকাশ হবে না)",
+  rSent: "ধন্যবাদ! রিপোর্ট জমা হয়েছে। যাচাইয়ের পর পুরোপুরি যোগ হবে।", rErr: "জমা দেওয়া গেল না। একটু পরে আবার চেষ্টা করুন।", rWait: "নিচের নিরাপত্তা যাচাই সম্পন্ন করুন।", rSending: "পাঠানো হচ্ছে...", rImgFail: "ছবি ছোট করা যায়নি, অন্য ছবি দিন।", rRate: "আজকের সীমা শেষ, কাল আবার চেষ্টা করুন।",
+  brH: "ক্যাটাগরি অনুযায়ী ডাটা", brS: "একটি ক্যাটাগরি বেছে সব তালিকা দেখুন ও ভেতরে খুঁজুন। ব্যক্তিগত তথ্য সুরক্ষায় নাম্বার ও ইমেইল আংশিক লুকানো থাকে।", brMore: "আরও দেখুন", brItems: "টি", brNone: "এই ক্যাটাগরিতে এখনো কিছু নেই।", brQ: "এই ক্যাটাগরিতে খুঁজুন"
+});
+Object.assign(T.en, {
+  rAuto: "Automatic (detected)", rImg: "Evidence image (optional, shrunk to under 100 KB automatically)", rWa: "Your WhatsApp number (optional, never published)",
+  rSent: "Thank you! Report received. It will be added after review.", rErr: "Could not submit. Please try again shortly.", rWait: "Please complete the security check below.", rSending: "Sending...", rImgFail: "Could not shrink this image, please choose another.", rRate: "Daily limit reached, please try again tomorrow.",
+  brH: "Browse data by category", brS: "Pick a category to see the full list and search inside it. Phone numbers and emails are partly hidden for privacy.", brMore: "Show more", brItems: " items", brNone: "Nothing in this category yet.", brQ: "Search in this category"
+});
+
+/** Same rules as the Worker: decide what kind of thing the person typed. */
+function detectType(raw) {
+  const s = raw.trim(), low = s.toLowerCase();
+  if (/^mailto:/.test(low) || /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(s)) return "email";
+  if (/^\+?[\d\s-]{8,}$/.test(s)) return "phone";
+  if (/play\.google\.com\/store\/apps\/details/.test(low)) return "app";
+  const bare = low.replace(/^https?:\/\//, "").replace(/^www\./, "");
+  const host = bare.split("/")[0];
+  if (/^(m\.|web\.)?(facebook|fb)\.com$/.test(host)) return "page";
+  if (/^(instagram|tiktok|x|twitter|youtube|linkedin|threads)\.com$|^t\.me$/.test(host)) return "profile";
+  if (/^https?:\/\//.test(low) || /^[\w-]+(\.[\w-]+)+(\/|$)/.test(low)) return "url";
+  return "page";
+}
+
+/** Shrink any image to at most maxBytes (JPEG) in the browser. Returns null if impossible. */
+async function compressImage(file, maxBytes = 100 * 1024) {
+  const bmp = await createImageBitmap(file);
+  let scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  for (let round = 0; round < 8; round++) {
+    const w = Math.max(1, Math.round(bmp.width * scale)), h = Math.max(1, Math.round(bmp.height * scale));
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(bmp, 0, 0, w, h);
+    for (const q of [0.8, 0.65, 0.5, 0.4, 0.3]) {
+      const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", q));
+      if (blob && blob.size <= maxBytes) return blob;
+    }
+    scale *= 0.75;
+  }
+  return null;
+}
+let imgBlob = null, tsToken = "";
+$("rImage").addEventListener("change", async (e) => {
+  const f = /** @type {HTMLInputElement} */ (e.target).files[0];
+  imgBlob = null; $("rImgInfo").textContent = "";
+  if (!f) return;
+  try {
+    const b = await compressImage(f);
+    if (!b) throw new Error("too big");
+    imgBlob = b; $("rImgInfo").textContent = `${Math.round(f.size / 1024)} KB → ${Math.round(b.size / 1024)} KB`;
+  } catch (err) { $("rImgInfo").textContent = T[lang].rImgFail; /** @type {HTMLInputElement} */ (e.target).value = ""; }
+});
+function initTurnstile() {
+  if (!CONFIG.TURNSTILE_SITE_KEY) return;
+  const s = document.createElement("script");
+  s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true;
+  s.onload = () => window.turnstile.render("#tsBox", { sitekey: CONFIG.TURNSTILE_SITE_KEY, callback: (tok) => { tsToken = tok; }, "expired-callback": () => { tsToken = ""; } });
+  document.head.appendChild(s);
+}
+
+/** Send the report to the Worker (or copy it when no Worker is configured yet). */
+async function onReport(e) {
+  e.preventDefault();
+  const t = T[lang], toast = $("toast");
+  const rawVal = /** @type {HTMLInputElement} */ ($("rValue")).value.trim();
+  if (!rawVal) return;
+  const sel = /** @type {HTMLSelectElement} */ ($("rType")).value;
+  const type = sel === "auto" ? detectType(rawVal) : sel;
+  if (!CONFIG.REPORT_ENDPOINT) { /** @type {HTMLSelectElement} */ ($("rType")).value = type; return onReportLocal(e); }
+  if (CONFIG.TURNSTILE_SITE_KEY && !tsToken) { toast.style.color = "var(--warn)"; toast.textContent = t.rWait; return; }
+  const fd = new FormData();
+  fd.append("type", type); fd.append("value", rawVal);
+  fd.append("cat", /** @type {HTMLSelectElement} */ ($("rCat")).value);
+  fd.append("desc", /** @type {HTMLTextAreaElement} */ ($("rText")).value.trim().slice(0, 500));
+  fd.append("evidence", /** @type {HTMLInputElement} */ ($("rEvidence")).value.trim());
+  fd.append("whatsapp", /** @type {HTMLInputElement} */ ($("rWhatsapp")).value.trim());
+  fd.append("token", tsToken);
+  if (imgBlob) fd.append("image", imgBlob, "evidence.jpg");
+  toast.style.color = "var(--muted)"; toast.textContent = t.rSending;
+  try {
+    const res = await fetch(CONFIG.REPORT_ENDPOINT.replace(/\/$/, "") + "/report", { method: "POST", body: fd });
+    if (res.status === 429) throw new Error("rate");
+    if (!res.ok) throw new Error("http " + res.status);
+    toast.style.color = "var(--safe)"; toast.textContent = t.rSent;
+    /** @type {HTMLFormElement} */ ($("reportForm")).reset(); imgBlob = null; $("rImgInfo").textContent = "";
+    if (window.turnstile) window.turnstile.reset();
+    tsToken = "";
+  } catch (err) {
+    toast.style.color = "var(--bad)"; toast.textContent = err.message === "rate" ? t.rRate : t.rErr;
+  }
+}
+
+/* Category browser: list every entry of a category, search inside it */
+const bro = { type: "", all: [], view: [], shown: 0 };
+const PAGE = 50;
+let metaCounts = {};
+function renderBrTabs() {
+  const t = T[lang];
+  $("brTabs").innerHTML = TYPES.map((k) => `<button class="tab" type="button" data-br="${k}" aria-pressed="${k === bro.type}">${t.type[k]}${metaCounts[k] !== undefined ? " (" + num(metaCounts[k]) + ")" : ""}</button>`).join("");
+  /** @type {HTMLInputElement} */ ($("brQ")).placeholder = t.brQ;
+  if (bro.type) { $("brList").innerHTML = ""; bro.shown = 0; moreBrowse(); }
+}
+async function openBrowse(type) {
+  bro.type = type; $("brPanel").hidden = false;
+  $("brList").innerHTML = '<li class="skel"></li>';
+  bro.all = await getJson(`data/${type}/list.json`, []);
+  /** @type {HTMLInputElement} */ ($("brQ")).value = "";
+  filterBrowse(); renderBrTabs();
+}
+function filterBrowse() {
+  const q = /** @type {HTMLInputElement} */ ($("brQ")).value.trim().toLowerCase();
+  bro.view = q ? bro.all.filter((x) => x[0].toLowerCase().includes(q)) : bro.all;
+  bro.shown = 0; $("brList").innerHTML = ""; moreBrowse();
+}
+function moreBrowse() {
+  const t = T[lang], masked = bro.type === "phone" || bro.type === "email";
+  const slice = bro.view.slice(bro.shown, bro.shown + PAGE);
+  $("brList").insertAdjacentHTML("beforeend", slice.map((x) => {
+    const high = x[1] >= 3;
+    return `<li><button type="button" class="bitem" ${masked ? "disabled" : `data-bv="${encodeURIComponent(x[0])}"`}><span>${esc(x[0])}</span><span class="pl ${high ? "bad" : "warn"}">${high ? t.high : t.low}</span></button></li>`;
+  }).join(""));
+  bro.shown += slice.length;
+  $("brCount").textContent = bro.view.length ? `${num(bro.view.length)}${t.brItems}` : t.brNone;
+  $("brMore").hidden = bro.shown >= bro.view.length;
+}
+document.addEventListener("click", (e) => {
+  const el = /** @type {HTMLElement} */ (e.target).closest("[data-br],[data-bv]");
+  if (!el) return;
+  if (el.hasAttribute("data-br")) { openBrowse(el.getAttribute("data-br")); return; }
+  setType(bro.type);
+  /** @type {HTMLInputElement} */ ($("q")).value = decodeURIComponent(el.getAttribute("data-bv"));
+  /** @type {HTMLFormElement} */ ($("searchForm")).requestSubmit();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+$("brQ").addEventListener("input", filterBrowse);
+$("brClr").addEventListener("click", () => { /** @type {HTMLInputElement} */ ($("brQ")).value = ""; filterBrowse(); });
+$("brMore").addEventListener("click", moreBrowse);
+initTurnstile();
 apply();
+renderBrTabs();
 </script>
 </body>
 </html>

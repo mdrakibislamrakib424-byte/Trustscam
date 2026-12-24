@@ -1,0 +1,16 @@
+name = "trustscan-reports"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[[r2_buckets]]
+binding = "REPORTS"
+bucket_name = "trustscan-reports"
+
+# Optional per-IP daily limit: create a KV namespace named RATE and uncomment.
+# [[kv_namespaces]]
+# binding = "RATE"
+# id = "PASTE_KV_ID_HERE"
+
+[vars]
+ALLOWED_ORIGIN = "https://b424-byte.github.io"
+# Secrets (set in the dashboard, never in this file): TURNSTILE_SECRET, ADMIN_TOKEN

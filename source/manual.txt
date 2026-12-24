@@ -1,0 +1,13 @@
+# TRUSTSCAN - হাতে যোগ করা তালিকা
+# প্রতি লাইনে একটি তথ্য। # দিয়ে শুরু লাইন বাদ যায়। ফরম্যাট (৬টি ঘর, | দিয়ে আলাদা):
+# type | value | category | note | status | source link
+#
+# type     : phone, email, url, profile, page, app
+# category : shop (ভুয়া শপ), phish (ফিশিং), loan (লোন/চাকরি), pay (ভুয়া পেমেন্ট/বিকাশ-নগদ), other
+# status   : verified (সূত্র দেখে নিশ্চিত) অথবা pending (এখনো পুরো যাচাই হয়নি)
+# source   : প্রমাণের লিংক (বাধ্যতামূলক)
+#
+# উদাহরণ (সামনের # তুলে দিলে চালু হবে, নিচের তথ্যগুলো শুধু নমুনা):
+# phone | 01700000000 | pay | ভুল করে টাকা পাঠিয়েছি বলে ফেরত চায় | pending | https://example.com/source
+# page | facebook.com/fake-bkash-offer | pay | বিকাশের নামে ভুয়া অফার পেজ | verified | https://example.com/warning
+# email | support.bkash@gmail.com | phish | OTP চেয়ে ইমেইল পাঠায় | pending | https://example.com/source

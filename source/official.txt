@@ -1,0 +1,13 @@
+# TRUSTSCAN - অফিসিয়াল তালিকা (আসল ঠিকানা ও নাম্বার)
+# ফরম্যাট: name | type | value | source link | watch
+# watch = yes দিলে এই নামের নকল ঠিকানা (যেমন bkaash.com) সাইট নিজে ধরার চেষ্টা করবে (শুধু স্বতন্ত্র ব্র্যান্ডের নামে yes দাও)
+# ব্যবহারের আগে প্রতিটি নম্বর ও ঠিকানা অফিসিয়াল সাইট থেকে মিলিয়ে নাও।
+bKash | url | bkash.com | https://www.bkash.com/ | yes
+bKash | phone | 16247 | https://www.bkash.com/en/help/avoid-fraud
+Nagad | url | nagad.com.bd | https://nagad.com.bd/ | yes
+Nagad | phone | 16167 | https://nagad.com.bd/
+জাতীয় জরুরি সেবা 999 | phone | 999 | https://www.tbsnews.net/bangladesh/police-request-all-not-share-mfs-bank-pin-numbers-1027811
+Bangladesh Bank | url | bb.org.bd | https://www.bb.org.bd/
+BTRC | url | btrc.gov.bd | https://btrc.gov.bd/
+Bangladesh Police | url | police.gov.bd | https://www.police.gov.bd/
+National Portal | url | bangladesh.gov.bd | https://bangladesh.gov.bd/

@@ -100,7 +100,7 @@ def main() -> None:
             continue
         per_item[key] += 1
         reports.append({"t": s["t"], "v": s["v"], "c": CATEGORIES[s["c"]], "d": s["d"], "s": "pending",
-                        "w": 1, "src": "user", "u": s["e"], "date": s["date"]})
+                        "w": 1, "src": "user", "u": "", "date": s["date"]})  # user links stay out of the public data
         added += 1
     REPORTS.write_text(json.dumps(reports, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"User reports in data: {added} | stored: {len(store)} | total reports: {len(reports)}")

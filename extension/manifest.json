@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "TRUSTSCAN",
+  "version": "1.0.0",
+  "description": "Check the current page for scam risk. Runs only when you click the icon.",
+  "action": { "default_popup": "popup.html", "default_title": "TRUSTSCAN",
+    "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" } },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "permissions": ["activeTab"],
+  "host_permissions": ["https://*.workers.dev/*"]
+}

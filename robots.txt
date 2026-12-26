@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mdrakibislamrakib424-byte.github.io/Trustscam/sitemap.xml

@@ -17,7 +17,7 @@ import re
 import shutil
 import sys
 from collections import Counter, defaultdict
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -80,6 +80,73 @@ def mask(rtype: str, v: str) -> str:
     return v
 
 
+OFFICIAL_SRC: Path = Path("source/official.txt")
+WORLD_SRC: Path = Path("source/world.json")
+
+
+def build_official() -> int:
+    """source/official.txt -> data/official.json.  Line: name | type | value | source link | watch(yes/no)"""
+    rows: list[dict[str, Any]] = []
+    if OFFICIAL_SRC.exists():
+        for n, raw in enumerate(OFFICIAL_SRC.read_text(encoding="utf-8").splitlines(), start=1):
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            p = [x.strip() for x in line.split("|")]
+            if len(p) < 4 or p[1] not in VALID_TYPES or not p[2] or not p[3].lower().startswith("http"):
+                print(f"official.txt line {n} skipped (needs: name | type | value | http source)")
+                continue
+            rows.append({"n": p[0][:60], "t": p[1], "v": normalize(p[1], p[2]), "u": p[3][:300],
+                         "k": len(p) > 4 and p[4].lower() == "yes"})
+    (OUT / "official.json").write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return len(rows)
+
+
+def build_week(unique: list[dict[str, Any]], official: list[dict[str, Any]]) -> None:
+    """Weekly summary. It is only 'ready' once the data is at least 7 days old, so the first
+    bulk import is never shown as 'new this week'."""
+    today = date.today()
+    dated = [r for r in unique if r.get("date")]
+    first = min((r["date"] for r in dated), default=today.isoformat())
+    ready = (today - date.fromisoformat(first)).days >= 7
+    since = (today - timedelta(days=7)).isoformat()
+    recent = [r for r in dated if r["date"] >= since] if ready else []
+    brands: Counter[str] = Counter()
+    for o in official:
+        label = o["v"].split(".")[0]
+        if o["t"] == "url" and len(label) >= 4:
+            brands[o["n"]] = sum(1 for r in recent if label in r["v"].lower())
+    out = {"since": since, "ready": ready, "new_total": len(recent),
+           "by_type": dict(Counter(r["t"] for r in recent)), "by_cat": dict(Counter(r["c"] for r in recent)),
+           "brands": [[n, c] for n, c in brands.most_common(5) if c > 0]}
+    (OUT / "week.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def build_world() -> int:
+    """source/world.json (hand-maintained, sourced statistics) -> data/world.json, World first then A-Z."""
+    if not WORLD_SRC.exists():
+        return 0
+    try:
+        data = json.loads(WORLD_SRC.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as err:
+        print(f"world.json is invalid: {err}")
+        return 0
+    rows = [r for r in data.get("rows", []) if isinstance(r, dict) and r.get("c") and r.get("v")
+            and str(r.get("u", "")).lower().startswith("http")]
+
+    def order(r: dict[str, Any]) -> tuple[int, str, int]:
+        try:
+            year = -int(r.get("y", 0))
+        except (TypeError, ValueError):
+            year = 0
+        return (0 if r["c"].get("en") == "World" else 1, str(r["c"].get("en", "")), year)
+
+    rows.sort(key=order)
+    out = {"updated": data.get("updated", ""), "note": data.get("note", {}), "rows": rows}
+    (OUT / "world.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return len(rows)
+
+
 def load_reports(path: Path) -> list[dict[str, Any]]:
     """Load and validate the source list; bad rows are skipped with a warning."""
     try:
@@ -110,6 +177,8 @@ def load_reports(path: Path) -> list[dict[str, Any]]:
                 "d": str(row.get("d", "")).strip()[:500],
                 "s": status,
                 "w": max(1, int(row.get("w", 1))),
+                "u": str(row.get("u", ""))[:300] if str(row.get("u", "")).lower().startswith("http") else "",
+                "date": str(row.get("date", ""))[:10],
             })
         except (KeyError, ValueError, TypeError) as err:
             print(f"  skipped row {i}: {err}")
@@ -134,6 +203,8 @@ def main() -> None:
         row_out = {k: r[k] for k in ("v", "c", "d", "s")}
         if r["w"] > 1:
             row_out["w"] = r["w"]
+        if r["u"]:
+            row_out["u"] = r["u"]          # source link (only verified manual entries carry one)
         shards[(r["t"], shard_key(r["t"], r["v"]))].append(row_out)
 
     # Rebuild the data folder from scratch so deleted reports disappear.
@@ -172,6 +243,11 @@ def main() -> None:
     (OUT / "meta.json").write_text(
         json.dumps({"updated": date.today().isoformat(), "total": len(unique), "counts": counts}), encoding="utf-8"
     )
+    n_official = build_official()
+    official_rows = json.loads((OUT / "official.json").read_text(encoding="utf-8"))
+    build_week(unique, official_rows)
+    n_world = build_world()
+    print(f"Official entries: {n_official} | world statistics rows: {n_world}")
     print(f"Done: {len(unique)} reports, {len(shards)} shard files, {len(trending)} trending items.")
 
 

@@ -1,6 +1,5 @@
-# TRUSTSCAN report intake (Cloudflare Worker)
+# TRUSTSCAN Worker (Cloudflare Workers + R2)
 
-Files: worker.js (the code), wrangler.toml (settings, for command-line users).
-Dashboard users: create an R2 bucket named trustscan-reports, create a Worker, paste worker.js,
-bind the bucket as REPORTS, add secrets TURNSTILE_SECRET and ADMIN_TOKEN, and set the variable ALLOWED_ORIGIN.
-Never put the secrets in any file.
+worker.js is the whole server. Variables: ALLOWED_ORIGIN, SITE_BASE. R2 bucket binding: REPORTS.
+Secrets: TURNSTILE_SECRET, ADMIN_TOKEN (required), GSB_KEY, TG_TOKEN, TG_SECRET (optional).
+Never put secrets in any file. Public API: GET /api/check?value=...&type=url|phone|email|profile|page|app

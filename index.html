@@ -11,6 +11,13 @@
 <meta property="og:description" content="Check scam risk for phone, email, website, profile, page or app. No sign-up.">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"TRUSTSCAN","description":"Scam and fraud checker for phone numbers, emails, websites, profiles, pages and apps.","inLanguage":["bn","en"]}</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://mdrakibislamrakib424-byte.github.io/Trustscam/">
+<meta property="og:url" content="https://mdrakibislamrakib424-byte.github.io/Trustscam/">
+<meta property="og:image" content="https://mdrakibislamrakib424-byte.github.io/Trustscam/og.png">
+<meta name="twitter:image" content="https://mdrakibislamrakib424-byte.github.io/Trustscam/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -121,6 +128,11 @@ dialog h2{margin-top:0}dialog p{color:var(--muted)}
 .blist{list-style:none;margin:12px 0;padding:0;display:grid;gap:6px}
 .bitem{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer}
 .bitem:disabled{cursor:default}.bitem span:first-child{overflow-wrap:anywhere}
+.offbadge{background:var(--safe-bg);color:var(--safe);padding:8px 12px;border-radius:8px;font-weight:600;margin-bottom:10px}
+.todo{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}.todo ol{margin:6px 0 0;padding-left:22px}
+.wlist{margin:12px 0;padding-left:26px;display:grid;gap:10px}html[lang="bn"] .wlist{list-style-type:bengali}
+.witem{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:list-item}
+.wval{font-size:22px;font-weight:700;color:var(--cyan-d)}.plain{list-style:none;margin:6px 0 0;padding:0}
 /* Report form */
 form.report{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:14px}
 label{display:grid;gap:5px;font-weight:500;font-size:15.5px}
@@ -205,6 +217,15 @@ footer{margin-top:60px;padding:26px 0 34px;border-top:1px solid var(--line);colo
       <button class="btn alt" id="brMore" type="button" data-i="brMore"></button>
     </div>
   </section>
+
+  <section id="world">
+    <h2 data-i="wH"></h2><p class="sub" data-i="wS"></p>
+    <div class="row"><input id="wQ" type="search" autocomplete="off"></div>
+    <ol class="wlist" id="wList"></ol>
+    <p class="meta" id="wNote"></p>
+  </section>
+
+  <section id="week"><h2 data-i="wkH"></h2><div id="weekBox"></div></section>
 
   <section id="batch">
     <h2 data-i="bH"></h2><p class="sub" data-i="bS"></p>
@@ -359,7 +380,7 @@ function render(value, reports, isDemo) {
   const level = wt === 0 ? "safe" : wt < 3 ? "warn" : "bad";
   const title = wt === 0 ? t.none : wt < 3 ? t.low : t.high;
   const pct = Math.min(100, wt === 0 ? 8 : wt * 28);
-  const items = reports.map((r) => `<li><b>${r.s && BADGE[r.s] ? `<span class="pl badge ${BADGE[r.s][1]}">${t[BADGE[r.s][0]]}</span>` : ""}${esc(r.c)}</b>${esc(r.d)}</li>`).join("");
+  const items = reports.map((r) => `<li><b>${r.s && BADGE[r.s] ? `<span class="pl badge ${BADGE[r.s][1]}">${t[BADGE[r.s][0]]}</span>` : ""}${esc(r.c)}</b>${esc(r.d)}${safeUrl(r.u) ? ` <a href="${safeUrl(r.u)}" target="_blank" rel="noopener noreferrer">${t.src}</a>` : ""}</li>`).join("");
   $("result").innerHTML = `<article class="verdict ${level}">
     ${isDemo ? `<span class="demo-tag">${t.demoTag}</span>` : ""}
     <div class="vhead"><h2 class="vtitle">${title}</h2><span class="pill">${n === 0 ? t.nr : num(n) + t.cnt}</span></div>
@@ -509,14 +530,20 @@ function addAnalysis(type, v, raw, dbWt = 0) {
   // A database listing outranks the structural estimate, so the two never contradict each other.
   const s = pre.s.filter((x) => !(dbWt > 0 && x.l === "ok"));
   if (dbWt > 0) s.unshift(sg("bad", "বিশ্বস্ত থ্রেট ডাটায় ফিশিং হিসেবে তালিকাভুক্ত", "Listed as phishing in trusted threat data"));
-  const score = dbWt >= 3 ? Math.max(pre.score, 90) : dbWt > 0 ? Math.max(pre.score, 55) : pre.score;
+  // Official list wins over everything; look-alike names of watched brands add risk.
+  const off = officialMatch(type, v);
+  if (off) { s.length = 0; s.push(sg("ok", `অফিসিয়াল: ${off.n} (${off.v})`, `Official: ${off.n} (${off.v})`)); }
+  const lk = off ? [] : lookalike(type, v);
+  lk.forEach((x) => s.unshift(x));
+  const base = dbWt >= 3 ? Math.max(pre.score, 90) : dbWt > 0 ? Math.max(pre.score, 55) : pre.score;
+  const score = off ? 0 : Math.min(100, base + lk.reduce((a, x) => a + (x.l === "bad" ? 30 : 15), 0));
   const lvl = score >= 45 ? "bad" : score >= 15 ? "warn" : "safe";
   const box = document.querySelector(".verdict");
   if (!box) return;
   const cnt = box.querySelector(".pill") ? box.querySelector(".pill").textContent : "";
-  box.insertAdjacentHTML("beforeend", `<div class="ana"><h3>${t.anaH}</h3><div class="score ${lvl}"><b>${num(score)}/100</b><span>${t.anaS}</span></div>
+  box.insertAdjacentHTML("beforeend", `<div class="ana">${off ? `<div class="offbadge">✓ ${t.offH}: ${esc(off.n)}</div>` : ""}<h3>${t.anaH}</h3><div class="score ${lvl}"><b>${num(score)}/100</b><span>${t.anaS}</span></div>
     <ul class="sig">${s.map((x) => `<li class="${x.l}">${esc(x[lang])}</li>`).join("")}</ul><p class="meta">${dbWt >= 3 ? (lang === "bn" ? "এই লিংকে কোনো তথ্য বা টাকা দেবেন না। সাম্প্রতিক ডাটায় এটি প্রতারণার ঝুঁকিতে তালিকাভুক্ত।" : "Do not enter details or pay on this link. It is currently listed as a fraud risk in recent threat data.") : t.anaN}</p>
-    <p class="meta">${t.checkedAt}: ${new Date().toLocaleString(lang === "bn" ? "bn-BD" : "en-GB")}</p>
+    ${lvl !== "safe" || dbWt > 0 ? `<div class="todo"><b>${t.todoH}</b><ol><li>${t.todo1}</li><li>${t.todo2}</li><li>${t.todo3}</li><li>${t.todo4}</li></ol></div>` : ""}<p class="meta">${t.checkedAt}: ${new Date().toLocaleString(lang === "bn" ? "bn-BD" : "en-GB")}</p>
     <div class="btnrow" style="margin-top:10px"><button class="btn alt" type="button" id="cpBtn">${t.copy}</button><button class="btn alt" type="button" id="shBtn">${t.shareB}</button><button class="btn alt" type="button" id="apBtn">${t.appealB}</button></div></div>`);
   $("cpBtn").addEventListener("click", async () => {
     const txt = `TRUSTSCAN | ${v} | ${cnt} | pre-check ${score}/100`;
@@ -524,6 +551,7 @@ function addAnalysis(type, v, raw, dbWt = 0) {
   });
   $("shBtn").addEventListener("click", () => shareCard(v, cnt, score, lvl));
   $("apBtn").addEventListener("click", () => { /** @type {HTMLInputElement} */ ($("aValue")).value = v; $("appeal").scrollIntoView({ behavior: "smooth" }); });
+  if (type === "url" && !off) remoteCheck(v.split("/")[0], box);
   pushHist(type, v);
 }
 
@@ -739,13 +767,15 @@ async function renderMore() {
   $("trSub").textContent = list.length ? t.trS : t.trNone;
   metaCounts = (m && m.counts) || {};
   renderBrTabs();
+  renderWorld();
+  renderWeek();
   $("trGrid").innerHTML = list.map((x) => `<div class="card"><b>${esc(x[lang] || x.en || x.bn || "")}</b><span>${num(x.n || 0)} ${t.cRep}</span></div>`).join("");
 }
 document.addEventListener("click", (e) => {
   const el = /** @type {HTMLElement} */ (e.target).closest("[data-doc]");
   if (!el) return;
   const d = DOCS[el.getAttribute("data-doc")][lang];
-  $("docBody").innerHTML = `<h2>${d[0]}</h2><p>${d[1]}</p>`;
+  $("docBody").innerHTML = `<h2>${d[0]}</h2><p>${typeof d[1] === "function" ? d[1]() : d[1]}</p>`;
   openDlg();
 });
 
@@ -775,7 +805,7 @@ Object.assign(T.en, {
 function detectType(raw) {
   const s = raw.trim(), low = s.toLowerCase();
   if (/^mailto:/.test(low) || /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(s)) return "email";
-  if (/^\+?[\d\s-]{8,}$/.test(s)) return "phone";
+  if (/^\+?\d[\d\s-]{2,}$/.test(s)) return "phone"; // also short codes such as 999 or 16247
   if (/play\.google\.com\/store\/apps\/details/.test(low)) return "app";
   const bare = low.replace(/^https?:\/\//, "").replace(/^www\./, "");
   const host = bare.split("/")[0];
@@ -897,6 +927,124 @@ document.addEventListener("click", (e) => {
 $("brQ").addEventListener("input", filterBrowse);
 $("brClr").addEventListener("click", () => { /** @type {HTMLInputElement} */ ($("brQ")).value = ""; filterBrowse(); });
 $("brMore").addEventListener("click", moreBrowse);
+/* ================= Trust features: official list, look-alike names, world statistics, weekly summary ================= */
+Object.assign(T.bn, {
+  offH: "অফিসিয়াল", src: "সূত্র", todoH: "এখন কী করবেন",
+  todo1: "লিংকে ঢুকবেন না এবং কোনো তথ্য (পাসওয়ার্ড, OTP, PIN) দেবেন না।",
+  todo2: "টাকা পাঠিয়ে থাকলে এখনই ব্যাংক বা bKash 16247 / Nagad 16167-এ জানান। জরুরি হলে ৯৯৯।",
+  todo3: "স্ক্রিনশট, নম্বর ও লেনদেনের আইডি সংরক্ষণ করুন।",
+  todo4: "নিচের ফর্মে রিপোর্ট করে অন্যদের সতর্ক করুন।",
+  wH: "বিশ্বের প্রতারণার পরিসংখ্যান", wS: "কোন দেশে প্রতারণায় কত ক্ষতি ও অভিযোগ হচ্ছে, সরকারি ও আন্তর্জাতিক সূত্রসহ, দেশের নাম অনুযায়ী সাজানো।", wQ: "দেশ বা বিষয় লিখে খুঁজুন", wNone: "কিছু পাওয়া যায়নি।", wSrc: "সূত্র",
+  wkH: "এই সপ্তাহের স্ক্যাম", wkWait: "ডাটা জমা হচ্ছে। সপ্তাহের হিসাব এক সপ্তাহ পর থেকে এখানে দেখাবে।", wkNew: "এই সপ্তাহে নতুন যোগ হয়েছে", wkBrand: "যেসব নামে ভুয়া ঠিকানা বেশি", wkType: "ধরন অনুযায়ী", wkCat: "প্রতারণার ধরন অনুযায়ী", wkNone: "এই সপ্তাহে নতুন কিছু যোগ হয়নি।",
+  gsbT: "Google Safe Browsing সতর্ক করেছে (সম্ভাব্য ঝুঁকি)", gsbA: "Advisory provided by Google", ageNew: "ডোমেইন মাত্র {d} দিন আগে নিবন্ধিত", ageOld: "ডোমেইন নিবন্ধিত: {c}"
+});
+Object.assign(T.en, {
+  offH: "Official", src: "Source", todoH: "What to do now",
+  todo1: "Do not open the link and do not give any details (password, OTP, PIN).",
+  todo2: "If you already sent money, tell your bank or bKash 16247 / Nagad 16167 right now. For emergencies call 999.",
+  todo3: "Save screenshots, numbers and transaction IDs.",
+  todo4: "Report it in the form below to warn others.",
+  wH: "Scam statistics around the world", wS: "How much is lost and reported in each country, with government and international sources, listed by country name.", wQ: "Search by country or topic", wNone: "Nothing found.", wSrc: "Source",
+  wkH: "This week's scams", wkWait: "Data is still being collected. The weekly summary will appear here after one week.", wkNew: "Added this week", wkBrand: "Most impersonated names", wkType: "By type", wkCat: "By scam category", wkNone: "Nothing new was added this week.",
+  gsbT: "Google Safe Browsing warns about this site (possible risk)", gsbA: "Advisory provided by Google", ageNew: "Domain was registered only {d} days ago", ageOld: "Domain registered: {c}"
+});
+
+/** Only http(s) links are ever shown as links. */
+function safeUrl(u) { return typeof u === "string" && /^https?:\/\//i.test(u) ? u.replace(/"/g, "%22").replace(/</g, "%3C") : ""; }
+
+/* Official list (real domains and numbers) and look-alike detection */
+let OFFICIAL = [];
+getJson("data/official.json", []).then((a) => { OFFICIAL = Array.isArray(a) ? a : []; });
+function officialMatch(type, v) {
+  const host = v.split("/")[0];
+  return OFFICIAL.find((o) => o.t === type && (type === "url" ? host === o.v || host.endsWith("." + o.v) : v === o.v)) || null;
+}
+function lev(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+/** Warns when a website name imitates a watched official brand (bKash, Nagad ...). */
+function lookalike(type, v) {
+  if (type !== "url") return [];
+  const host = v.split("/")[0], out = [];
+  const tokens = host.split(/[.\-]/).filter((x) => x.length >= 4);
+  for (const o of OFFICIAL) {
+    if (o.t !== "url" || !o.k) continue;
+    const brand = o.v.split(".")[0];
+    if (brand.length < 4) continue;
+    let level = "";
+    for (const tk of tokens) {
+      if (tk === brand) { level = "bad"; break; }
+      if (tk.length >= brand.length && lev(tk, brand) <= (brand.length >= 7 ? 2 : 1)) level = "warn";
+    }
+    if (level) out.push(sg(level, `"${o.n}" এর নকল ঠিকানা মনে হচ্ছে (অফিসিয়াল: ${o.v})`, `Looks like a fake of "${o.n}" (official: ${o.v})`));
+  }
+  return out.slice(0, 2);
+}
+
+/** Optional extra check through the Worker: domain age and Google Safe Browsing (needs REPORT_ENDPOINT). */
+async function remoteCheck(host, box) {
+  if (!CONFIG.REPORT_ENDPOINT) return;
+  try {
+    const res = await fetch(`${CONFIG.REPORT_ENDPOINT.replace(/\/$/, "")}/check?host=${encodeURIComponent(host)}`);
+    if (!res.ok) return;
+    const d = await res.json(), t = T[lang], ul = box.querySelector(".sig");
+    if (!ul) return;
+    const li = (cls, txt) => ul.insertAdjacentHTML("beforeend", `<li class="${cls}">${esc(txt)}</li>`);
+    if (d.age_days !== null && d.age_days !== undefined) {
+      if (d.age_days < 30) li(d.age_days < 7 ? "bad" : "warn", t.ageNew.replace("{d}", String(d.age_days)));
+      else li("ok", t.ageOld.replace("{c}", d.created));
+    }
+    if (d.gsb === true) {
+      li("bad", t.gsbT);
+      ul.insertAdjacentHTML("afterend", `<p class="meta"><a href="https://developers.google.com/safe-browsing/v4/advisory" target="_blank" rel="noopener noreferrer">${t.gsbA}</a></p>`);
+    }
+  } catch (err) { /* this extra check is optional */ }
+}
+
+/* World statistics (data/world.json) and the weekly summary (data/week.json) */
+let worldData = null, weekData = null;
+function renderWorld() {
+  const t = T[lang], box = $("wList");
+  /** @type {HTMLInputElement} */ ($("wQ")).placeholder = t.wQ;
+  if (!worldData || !Array.isArray(worldData.rows)) { box.innerHTML = `<li class="meta">${t.wNone}</li>`; $("wNote").textContent = ""; return; }
+  const q = /** @type {HTMLInputElement} */ ($("wQ")).value.trim().toLowerCase();
+  const rows = worldData.rows.filter((r) => !q || [r.c.bn, r.c.en, r.m.bn, r.m.en, r.v, r.s].join(" ").toLowerCase().includes(q));
+  box.innerHTML = rows.length ? rows.map((r) => `<li class="witem"><b>${esc(r.c[lang] || r.c.en)}</b> <span class="meta">${esc(String(r.y))}</span><div>${esc(r.m[lang] || r.m.en)}</div><div class="wval">${esc(r.v)}</div><a href="${safeUrl(r.u)}" target="_blank" rel="noopener noreferrer">${t.wSrc}: ${esc(r.s)}</a></li>`).join("") : `<li class="meta">${t.wNone}</li>`;
+  $("wNote").textContent = (worldData.note && (worldData.note[lang] || worldData.note.en)) || "";
+}
+function renderWeek() {
+  const t = T[lang], box = $("weekBox"), w = weekData;
+  if (!w) { box.innerHTML = ""; return; }
+  if (!w.ready) { box.innerHTML = `<p class="meta">${t.wkWait}</p>`; return; }
+  if (!w.new_total) { box.innerHTML = `<p class="meta">${t.wkNone}</p>`; return; }
+  const list = (obj, label) => Object.entries(obj || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<li>${esc(label(k))}: <b>${num(n)}</b></li>`).join("");
+  box.innerHTML = `<div class="stats"><div><b>${num(w.new_total)}</b><span>${t.wkNew}</span></div></div>
+    <div class="grid"><div class="card"><b>${t.wkType}</b><ul class="plain">${list(w.by_type, (k) => t.type[k] || k)}</ul></div>
+    <div class="card"><b>${t.wkCat}</b><ul class="plain">${list(w.by_cat, (k) => k)}</ul></div>
+    ${(w.brands || []).length ? `<div class="card"><b>${t.wkBrand}</b><ul class="plain">${w.brands.map(([n, c]) => `<li>${esc(n)}: <b>${num(c)}</b></li>`).join("")}</ul></div>` : ""}</div>`;
+}
+$("wQ").addEventListener("input", renderWorld);
+getJson("data/world.json", null).then((d) => { worldData = d; renderWorld(); });
+getJson("data/week.json", null).then((d) => { weekData = d; renderWeek(); });
+
+/* Information pages (shown from the footer) */
+const API_BASE_TEXT = () => CONFIG.REPORT_ENDPOINT || "YOUR-WORKER-URL";
+Object.assign(DOCS, {
+  method: { bn: ["স্কোর কীভাবে হিসাব হয়", "ফলাফল দুটি আলাদা জিনিস দিয়ে তৈরি। (१) ডাটাবেস: বিশ্বস্ত থ্রেট ডাটায় তালিকাভুক্ত কোনো ঠিকানা ৩টি রিপোর্টের সমান ওজন পায়, যাচাইকৃত হলেও ৩। সাধারণ ইউজারের একটি রিপোর্ট ১ (একই জিনিসে সর্বোচ্চ ২টি গণনা)। ওজন ৩ বা তার বেশি হলে \"উচ্চ ঝুঁকি\", কম হলে \"সতর্ক থাকুন\"। (२) কাঠামো অনুসারে আন্দাজ: স্পষ্ট সংকেত ৩০, সন্দেহজনক সংকেত ১৫ পয়েন্ট (সর্বোচ্চ ১০০)। ডাটাবেসে থাকলে স্কোর কমপক্ষে ৯০ (৩টি ওজন) বা ৫৫। (৩) অফিসিয়াল তালিকায় থাকলে স্কোর ০ ও সবুজ ব্যাজ। এই স্কোর ইঙ্গিতমূলক, আইনি সিদ্ধান্ত নয়। তথ্য সময়ের সাথে বদলায় এবং ভুল রিপোর্টের জন্য আপিলের সুযোগ আছে।"],
+    en: ["How the score works", "The result combines two things. (1) Database: a host listed in trusted threat data counts as 3 reports, a verified entry counts as 3, and one ordinary user report counts as 1 (at most 2 are counted per item). Weight 3 or more shows \"High risk\", less shows \"Be careful\". (2) Structural estimate: 30 points for a clear signal, 15 for a suspicious one (maximum 100). If the database lists it, the score is at least 90 (weight 3) or 55. (3) Anything on the official list scores 0 and gets a green badge. The score is indicative, not a legal ruling. Data changes over time and wrongly reported items can be appealed."] },
+  sources: { bn: ["ডাটার উৎস", "আমাদের ডাটা আসে বিশ্বস্ত বিদেশি থ্রেট ফিড (OpenPhish, PhishTank, URLhaus by abuse.ch, Phishing.Database), জনপ্রিয় সাইটের Tranco তালিকা (ভুল সতর্কতা কমাতে), কমিউনিটি রিপোর্ট এবং অফিসিয়াল সতর্কবার্তা থেকে। পরিসংখ্যানের প্রতিটি সংখ্যার সূত্র সেখানেই লিংকসহ দেওয়া আছে। Google Safe Browsing থেকে সতর্কতা এলে তার পাশে \"Advisory provided by Google\" দেখানো হয়।"],
+    en: ["Data sources", "Our data comes from trusted threat feeds (OpenPhish, PhishTank, URLhaus by abuse.ch, Phishing.Database), the Tranco list of popular sites (to reduce false alarms), community reports and official warnings. Every statistic carries a link to its source. Warnings from Google Safe Browsing are labelled \"Advisory provided by Google\"."] },
+  api: { bn: ["API, টেলিগ্রাম বট ও এক্সটেনশন", () => `ফ্রি API: ${API_BASE_TEXT()}/api/check?value=লিংক-বা-নাম্বার (প্রতি আইপিতে দিনে ২০০বার)। উত্তরে level: official, high, caution, none। টেলিগ্রাম বটকে সন্দেহজনক লিংক বা নাম্বার পাঠালেই উত্তর পাবেন। ব্রাউজার এক্সটেনশন আইকনে চাপলেই বর্তমান পেজ যাচাই করে (শুধু তখনই ঠিকানা পাঠায়)। ফলাফল ইঙ্গিতমূলক।`],
+    en: ["API, Telegram bot and extension", () => `Free API: ${API_BASE_TEXT()}/api/check?value=LINK-OR-NUMBER (200 requests per IP per day). The answer has a level: official, high, caution, none. Send a suspicious link or number to the Telegram bot to get an answer. The browser extension checks the current page only when you click its icon. Results are indicative.`] },
+  privacy: { bn: ["গোপনীয়তা নীতি", "যাচাইয়ের জন্য রেজিস্ট্রেশন লাগে না। সার্চ, পূর্ব-পরীক্ষা ও মেসেজ বিশ্লেষণ আপনার ব্রাউজারেই হয়। শুধু দুটি অতিরিক্ত কাজ সার্ভারে যায়: (१) আপনি যদি ওয়েবসাইট সার্চ করেন ও সাইটে সার্ভার চালু থাকে, তখন শুধু ডোমেইনটি (পুরো লিংক নয়) ডোমেইনের বয়স ও নিরাপত্তা যাচাইয়ের জন্য আমাদের সার্ভার ও Google-এর কাছে যায়। (२) আপনি রিপোর্ট পাঠালে যা লিখবেন, ছবি ও (দিলে) WhatsApp নম্বর আমাদের সার্ভারে থাকে। ছবি ও WhatsApp নম্বর কখনো সাইটে প্রকাশ হয় না এবং ৭ দিন পর মুছে যায়। সাম্প্রতিক সার্চ শুধু আপনার ডিভাইসে থাকে, \"মুছুন\" চাপলে মুছে যায়। পাসওয়ার্ড, OTP, কার্ড নম্বর বা অন্যের ব্যক্তিগত তথ্য লিখবেন না। প্রকাশের সময় ফোন ও ইমেইলের ব্যক্তিগত অংশ আংশিক লুকানো হবে।"],
+    en: ["Privacy Policy", "No registration is needed to check. Search, pre-checks and message analysis run in your browser. Only two extra things reach a server: (1) if you search a website and the server option is on, only the domain (not the full link) is sent to our server and to Google for domain-age and safety checks; (2) what you type into a report, plus the image and (if given) your WhatsApp number. Images and WhatsApp numbers are never published and are deleted after 7 days. Recent searches stay on your device and are erased when you press Clear. Never include passwords, OTPs, card numbers or other people's private details. When published, the private parts of phone numbers and emails are partly masked."] }
+});
+
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 initTurnstile();
 apply();
 renderBrTabs();

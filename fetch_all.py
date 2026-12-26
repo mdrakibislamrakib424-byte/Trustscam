@@ -20,6 +20,7 @@ import os
 import re
 import sys
 import urllib.error
+import zipfile
 import urllib.request
 from collections import Counter
 from datetime import date, timedelta
@@ -32,6 +33,7 @@ MAX_AGE_DAYS: int = 180          # drop feed entries older than this
 MAX_PER_SOURCE: int = 30000      # keeps the data folder small
 FEED_WEIGHT: int = 3             # a feed-listed entry counts like 3 user reports (high risk)
 TIMEOUT_SEC: int = 60
+TRANCO_TOP: int = 50000          # how many popular sites to protect
 
 CATEGORY_PHISH: str = "ফিশিং / ভুয়া লগইন"
 CATEGORY_OTHER: str = "অন্যান্য"
@@ -130,7 +132,31 @@ def classify(raw: str) -> tuple[str, str] | None:
     return ("url", host)                                                  # dedicated scam host
 
 
-def is_stale(r: dict[str, Any], cutoff: str, feed_names: set[str]) -> bool:
+def load_tranco(offline: Path | None) -> set[str]:
+    """Top popular sites (Tranco list). A feed host that is itself in this list is never listed."""
+    try:
+        if offline:
+            text = (offline / "tranco.csv").read_text(encoding="utf-8")
+        else:
+            req = urllib.request.Request("https://tranco-list.eu/top-1m.csv.zip",
+                                         headers={"User-Agent": "TRUSTSCAN-data-builder/1.0"})
+            with urllib.request.urlopen(req, timeout=TIMEOUT_SEC) as resp:
+                raw = resp.read()
+            with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                text = z.read(z.namelist()[0]).decode("utf-8", errors="ignore")
+    except (urllib.error.URLError, TimeoutError, OSError, zipfile.BadZipFile, FileNotFoundError, IndexError) as err:
+        print(f"[tranco] skipped: {type(err).__name__}")
+        return set()
+    top: set[str] = set()
+    for line in text.splitlines()[:TRANCO_TOP]:
+        _, _, domain = line.partition(",")
+        if domain:
+            top.add(domain.strip().lower())
+    print(f"[tranco] popular sites loaded: {len(top)}")
+    return top
+
+
+def is_stale(r: dict[str, Any], cutoff: str, feed_names: set[str], top: set[str]) -> bool:
     """Old feed entries, and host-only feed entries that the current rules would not allow."""
     if r.get("src") not in feed_names:
         return False
@@ -141,6 +167,8 @@ def is_stale(r: dict[str, Any], cutoff: str, feed_names: set[str]) -> bool:
     v = str(r.get("v", ""))
     host = v.split("/")[0]
     if host in FALSE_POSITIVES or host in SHARED_ROOTS:
+        return True
+    if "/" not in v and v in top:
         return True
     return "/" not in v and (bool(match_root(host, BIG_ROOTS)) or host in PATH_ONLY)
 
@@ -198,7 +226,8 @@ def main() -> None:
 
     reports = load_reports()
     before = len(reports)
-    reports = [r for r in reports if not is_stale(r, cutoff, feed_names)]
+    top = load_tranco(offline)
+    reports = [r for r in reports if not is_stale(r, cutoff, feed_names, top)]
     print(f"Cleanup removed {before - len(reports)} old or no-longer-allowed entries")
     # Duplicate guard: one feed entry per (category, value), across all feeds and all days.
     known: set[tuple[str, str]] = {(str(r.get("t")), str(r.get("v")))
@@ -221,7 +250,7 @@ def main() -> None:
             if sum(added.values()) >= MAX_PER_SOURCE:
                 break
             item = classify(raw)
-            if not item or item in known:
+            if not item or item in known or (item[0] == "url" and "/" not in item[1] and item[1] in top):
                 continue
             known.add(item)
             rtype, value = item

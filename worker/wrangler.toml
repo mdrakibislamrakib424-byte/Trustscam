@@ -6,11 +6,18 @@ compatibility_date = "2026-01-01"
 binding = "REPORTS"
 bucket_name = "trustscan-reports"
 
-# Optional per-IP daily limit: create a KV namespace named RATE and uncomment.
+# Optional per-IP daily limits: create a KV namespace named RATE and uncomment.
 # [[kv_namespaces]]
 # binding = "RATE"
 # id = "PASTE_KV_ID_HERE"
 
 [vars]
-ALLOWED_ORIGIN = "https://b424-byte.github.io"
-# Secrets (set in the dashboard, never in this file): TURNSTILE_SECRET, ADMIN_TOKEN
+# Your website's origin (scheme + host only, no path). Change it when you move to your own domain.
+ALLOWED_ORIGIN = "https://mdrakibislamrakib424-byte.github.io"
+# Your website's full address including the repository folder, no trailing slash.
+SITE_BASE = "https://mdrakibislamrakib424-byte.github.io/Trustscam"
+
+# Secrets (set in the dashboard, never in this file):
+#   TURNSTILE_SECRET, ADMIN_TOKEN              (required for reports)
+#   GSB_KEY                                    (optional: Google Safe Browsing)
+#   TG_TOKEN, TG_SECRET                        (optional: Telegram bot)

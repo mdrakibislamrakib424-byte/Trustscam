@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TRUSTSCAN – Verify. Detect. Protect.</title>
+<meta name="claude:search" content="TRUSTSCAN is a bilingual (Bangla and English) scam and fraud checker. Enter a phone number, email, website, social profile, page or app name to see community-reported risk with evidence. Dark navy and cyan design, works on phone and desktop. Similar to a scam checker or fake website detector.">
+<meta name="description" content="TRUSTSCAN: check phone numbers, emails, websites, profiles, pages and apps for scam risk. No sign-up. Evidence-based. Bangla and English.">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:type" content="website"><meta property="og:title" content="TRUSTSCAN – Verify. Detect. Protect.">
+<meta property="og:description" content="Check scam risk for phone, email, website, profile, page or app. No sign-up.">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"TRUSTSCAN","description":"Scam and fraud checker for phone numbers, emails, websites, profiles, pages and apps.","inLanguage":["bn","en"]}</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://mdrakibislamrakib424-byte.github.io/Trustscam/">
+<meta property="og:url" content="https://mdrakibislamrakib424-byte.github.io/Trustscam/">
+<meta property="og:image" content="https://mdrakibislamrakib424-byte.github.io/Trustscam/og.png">
+<meta name="twitter:image" content="https://mdrakibislamrakib424-byte.github.io/Trustscam/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#07182B; --navy2:#0E2A47; --cyan:#22C7E0; --cyan-d:#0A9DB8;
+  --bg:#FFFFFF; --surface:#FFFFFF; --ink:#0B1B2E; --muted:#56667A; --line:#DCE3EA;
+  --safe:#13875B; --warn:#B26B00; --bad:#C23B28;
+  --safe-bg:#E1F4EA; --warn-bg:#FCEFD2; --bad-bg:#FBE3DE;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); color-scheme:light;
+}
+@media not all{:root:not([data-theme="light"]){
+  --bg:#06111E; --surface:#0E2036; --ink:#E8F0F8; --muted:#97A9BC; --line:#1E3550;
+  --safe:#3DD598; --warn:#F2B53A; --bad:#FF6B57; --safe-bg:#10362B; --warn-bg:#3A2E10; --bad-bg:#3E1F1A; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#06111E; --surface:#0E2036; --ink:#E8F0F8; --muted:#97A9BC; --line:#1E3550;
+  --safe:#3DD598; --warn:#F2B53A; --bad:#FF6B57; --safe-bg:#10362B; --warn-bg:#3A2E10; --bad-bg:#3E1F1A; color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Hind Siliguri",system-ui,"Noto Sans Bengali",sans-serif;font-size:16.5px;line-height:1.65}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+
+/* Hero */
+.hero{background:var(--bg);color:var(--ink);padding-bottom:56px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:.04em}
+.brand svg{width:30px;height:30px}.brand em{font-style:normal;color:var(--cyan)}
+nav{display:flex;align-items:center;gap:20px;font-size:15px}
+nav a{color:#B9CADB;text-decoration:none}nav a:hover{color:#fff}
+.ctl{display:flex;gap:6px}
+.ctl button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:4px 10px;font:inherit;font-size:14px;cursor:pointer}
+h1{font-size:clamp(32px,6vw,56px);line-height:1.18;margin:44px 0 14px;font-weight:700;letter-spacing:-.015em;max-width:18ch}
+.lead{color:#B9CADB;max-width:58ch;margin:0 0 28px;font-size:18px}
+.checker{background:var(--surface);color:var(--ink);border-radius:16px;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;padding-bottom:2px}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:14.5px;padding:6px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tab[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+:root[data-theme="dark"] .tab[aria-pressed="true"]{background:var(--cyan);color:var(--navy);border-color:var(--cyan)}
+.row{display:flex;gap:8px}
+.row input{flex:1;min-width:0;font:inherit;font-size:18px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:0 24px;background:var(--cyan);color:var(--navy);cursor:pointer;min-height:50px}
+.hint{color:var(--muted);font-size:14px;margin:10px 4px 2px}
+.hint button{background:none;border:0;color:var(--cyan-d);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+.trust{display:flex;gap:22px;flex-wrap:wrap;margin-top:22px;color:#B9CADB;font-size:14.5px}
+.trust span::before{content:"✓ ";color:var(--cyan)}
+
+/* Result */
+#result{margin-top:22px}
+.verdict{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-left-width:8px;border-radius:12px;padding:20px 22px}
+.verdict.safe{border-left-color:var(--safe)}.verdict.warn{border-left-color:var(--warn)}.verdict.bad{border-left-color:var(--bad)}
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.vtitle{font-size:23px;font-weight:700;margin:0}
+.pill{font-size:14px;font-weight:600;padding:3px 12px;border-radius:999px}
+.safe .pill{background:var(--safe-bg);color:var(--safe)}.warn .pill{background:var(--warn-bg);color:var(--warn)}.bad .pill{background:var(--bad-bg);color:var(--bad)}
+.gauge{height:10px;background:var(--line);border-radius:6px;margin:16px 0 6px;overflow:hidden}
+.gauge i{display:block;height:100%;width:0;border-radius:6px;transition:width .6s ease}
+.safe .gauge i{background:var(--safe)}.warn .gauge i{background:var(--warn)}.bad .gauge i{background:var(--bad)}
+.meta{color:var(--muted);font-size:15px;margin:0}
+.reports{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.reports li{padding:12px 0;border-bottom:1px solid var(--line)}.reports b{display:block}
+.demo-tag{display:inline-block;font-size:13px;background:var(--warn-bg);color:var(--warn);padding:1px 10px;border-radius:6px;margin-bottom:8px}
+
+/* Sections */
+section{padding:56px 0 6px}
+h2{font-size:clamp(24px,4vw,32px);margin:0 0 8px;line-height:1.3}
+.sub{color:var(--muted);margin:0 0 24px;max-width:60ch}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;border-top:3px solid var(--cyan)}
+.card b{display:block;font-size:18px;margin-bottom:4px}.card span{color:var(--muted);font-size:15.5px}
+.card.btn-card{cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.steps{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));padding:0;margin:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;border-top:3px solid var(--ink);padding-top:12px}
+.steps li::before{content:counter(s);font-weight:700;color:var(--muted);display:block}
+.steps b{display:block;font-size:18px}.steps span{color:var(--muted);font-size:15.5px}
+.note{background:var(--warn-bg);color:var(--ink);border-left:6px solid var(--warn);border-radius:10px;padding:14px 18px;font-size:15.5px}
+
+.ana{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.ana h3{margin:0 0 8px;font-size:18px}
+.score{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}.score b{font-size:28px}.score span{color:var(--muted);font-size:14.5px}
+.score.safe b{color:var(--safe)}.score.warn b{color:var(--warn)}.score.bad b{color:var(--bad)}
+.sig{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}.sig li{padding:8px 12px;border-left:4px solid var(--line);background:var(--bg);border-radius:6px;font-size:15.5px}
+.sig li.bad{border-color:var(--bad)}.sig li.warn{border-color:var(--warn)}.sig li.ok{border-color:var(--safe)}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line);min-height:40px;padding:0 16px}
+.tool{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:12px}
+.tool textarea{font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;min-height:120px}
+.tool .btn{justify-self:start}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px}summary{cursor:pointer;font-weight:600}details p{margin:8px 0 0;color:var(--muted);font-size:15.5px}
+.hist{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}.hist .hl{color:#B9CADB;font-size:14px}
+.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:999px;padding:3px 12px;font:inherit;font-size:14px;cursor:pointer;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a.card{text-decoration:none;color:inherit;display:block}.card .big{font-size:28px;font-weight:700;color:var(--cyan-d)}
+.help-steps{margin:0;padding-left:20px;color:var(--muted);font-size:15.5px}
+body{font-size:calc(16.5px * var(--fs,1))}
+nav a{color:var(--muted)}nav a:hover{color:var(--ink)}
+.lead,.trust,.hist .hl{color:var(--muted)}
+.ctl button{background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.checker{border:1px solid var(--line);box-shadow:0 10px 30px rgba(11,27,46,.08)}
+.chip{background:var(--bg);border-color:var(--line);color:var(--ink)}
+.skip{position:absolute;left:-999px;top:0;background:var(--navy);color:#fff;padding:8px 14px;z-index:20}.skip:focus{left:8px;top:8px}
+.skel{height:120px;border-radius:12px;background:linear-gradient(90deg,var(--line),var(--bg),var(--line));background-size:200% 100%;animation:sh 1.2s linear infinite;margin-top:22px}
+@keyframes sh{to{background-position:-200% 0}}
+section.rv{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}section.rv.in{opacity:1;transform:none}
+.pl{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13.5px;font-weight:600}
+.pl.safe{background:var(--safe-bg);color:var(--safe)}.pl.warn{background:var(--warn-bg);color:var(--warn)}.pl.bad{background:var(--bad-bg);color:var(--bad)}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.filebtn{display:inline-flex;align-items:center;cursor:pointer}
+dialog{max-width:640px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);padding:24px}dialog::backdrop{background:rgba(7,24,43,.55)}
+dialog h2{margin-top:0}dialog p{color:var(--muted)}
+.flinks{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px}.linkbtn{background:none;border:0;color:var(--ink);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.badge{margin-right:6px}
+.blist{list-style:none;margin:12px 0;padding:0;display:grid;gap:6px}
+.bitem{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer}
+.bitem:disabled{cursor:default}.bitem span:first-child{overflow-wrap:anywhere}
+.offbadge{background:var(--safe-bg);color:var(--safe);padding:8px 12px;border-radius:8px;font-weight:600;margin-bottom:10px}
+.todo{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}.todo ol{margin:6px 0 0;padding-left:22px}
+.wlist{margin:12px 0;padding-left:26px;display:grid;gap:10px}html[lang="bn"] .wlist{list-style-type:bengali}
+.witem{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:list-item}
+.wval{font-size:22px;font-weight:700;color:var(--cyan-d)}.plain{list-style:none;margin:6px 0 0;padding:0}
+/* Report form */
+form.report{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:14px}
+label{display:grid;gap:5px;font-weight:500;font-size:15.5px}
+form.report input,form.report select,form.report textarea{font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:96px;resize:vertical}
+.cols{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+form.report .btn{justify-self:start}
+#toast{min-height:24px;font-size:15px;color:var(--safe)}
+footer{margin-top:60px;padding:26px 0 34px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@media(max-width:600px){.cols{grid-template-columns:1fr}nav .lnk{display:none}.row{flex-direction:column}.btn{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="hero">
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v9c0 7 5 12 12 14 7-2 12-7 12-14V7z" fill="#22C7E0"/><path d="m10.5 16 4 4 7.5-8" fill="none" stroke="#07182B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        TRUST<em>SCAN</em>
+      </div>
+      <nav>
+        <a class="lnk" href="#checkers" data-i="nav1"></a><a class="lnk" href="#how" data-i="nav2"></a><a class="lnk" href="#report" data-i="nav3"></a>
+        <div class="ctl"><button id="langBtn" type="button" aria-label="Language">EN</button><button id="fontBtn" type="button" aria-label="Text size">A+</button><button id="themeBtn" type="button" aria-label="Theme">◐</button></div>
+      </nav>
+    </header>
+    <h1 data-i="h1"></h1>
+    <p class="lead" data-i="lead"></p>
+
+    <div class="checker">
+      <div class="tabs" role="group" aria-label="Check type" id="tabs"></div>
+      <form class="row" id="searchForm">
+        <input id="q" type="text" autocomplete="off" aria-label="Search">
+        <button class="btn" type="submit" data-i="check"></button>
+      </form>
+      <p class="hint"><span data-i="demoText"></span> <button type="button" id="demoBtn" data-i="demoBtn"></button></p>
+    </div>
+    <div id="history" class="hist"></div>
+    <div id="result" aria-live="polite"></div>
+    <div class="trust"><span data-i="t1"></span><span data-i="t2"></span><span data-i="t3"></span></div>
+  </div>
+</div>
+
+<div class="wrap">
+<main id="main">
+  <section id="checkers">
+    <h2 data-i="chH"></h2><p class="sub" data-i="chS"></p>
+    <div class="grid" id="chGrid"></div>
+  </section>
+
+  <section id="how">
+    <h2 data-i="howH"></h2>
+    <ol class="steps">
+      <li><b data-i="s1t"></b><span data-i="s1d"></span></li>
+      <li><b data-i="s2t"></b><span data-i="s2d"></span></li>
+      <li><b data-i="s3t"></b><span data-i="s3d"></span></li>
+      <li><b data-i="s4t"></b><span data-i="s4d"></span></li>
+    </ol>
+  </section>
+
+  <section>
+    <div class="note" data-i="fair"></div>
+  </section>
+
+  <section id="tools">
+    <h2 data-i="toolH"></h2><p class="sub" data-i="toolS"></p>
+    <div class="tool">
+      <label><span data-i="msgL"></span><textarea id="msgIn" maxlength="2000"></textarea></label>
+      <button class="btn" type="button" id="msgBtn" data-i="msgB"></button>
+      <div id="msgOut" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="browse">
+    <h2 data-i="brH"></h2><p class="sub" data-i="brS"></p>
+    <div class="tabs" id="brTabs" role="group"></div>
+    <div id="brPanel" hidden>
+      <div class="row"><input id="brQ" type="search" autocomplete="off"><button class="btn alt" id="brClr" type="button" data-i="clr"></button></div>
+      <p class="meta" id="brCount"></p>
+      <ul class="blist" id="brList"></ul>
+      <button class="btn alt" id="brMore" type="button" data-i="brMore"></button>
+    </div>
+  </section>
+
+  <section id="world">
+    <h2 data-i="wH"></h2><p class="sub" data-i="wS"></p>
+    <div class="row"><input id="wQ" type="search" autocomplete="off"></div>
+    <ol class="wlist" id="wList"></ol>
+    <p class="meta" id="wNote"></p>
+  </section>
+
+  <section id="week"><h2 data-i="wkH"></h2><div id="weekBox"></div></section>
+
+  <section id="batch">
+    <h2 data-i="bH"></h2><p class="sub" data-i="bS"></p>
+    <div class="tool">
+      <label><span data-i="bL"></span><textarea id="bIn" maxlength="3000"></textarea></label>
+      <div class="btnrow">
+        <button class="btn" id="bBtn" type="button" data-i="bB"></button>
+        <button class="btn alt" id="qrBtn" type="button" data-i="qrB"></button>
+        <label class="btn alt filebtn"><span data-i="qrF"></span><input id="qrFile" type="file" accept="image/*" hidden></label>
+      </div>
+      <video id="qrVid" playsinline muted hidden style="width:100%;max-width:420px;border-radius:10px"></video>
+      <div id="bOut" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="trend"><h2 data-i="trH"></h2><p class="sub" id="trSub"></p><div class="grid" id="trGrid"></div></section>
+
+  <section id="learn"><h2 data-i="learnH"></h2><p class="sub" data-i="learnS"></p><div id="learnList"></div></section>
+
+  <section id="help"><h2 data-i="helpH"></h2><div class="grid" id="helpGrid"></div><p class="sub" style="margin-top:14px" data-i="helpN"></p></section>
+
+  <section id="report">
+    <h2 data-i="rH"></h2><p class="sub" data-i="rS"></p>
+    <form class="report" id="reportForm">
+      <div class="cols">
+        <label><span data-i="rType"></span><select id="rType"></select></label>
+        <label><span data-i="rVal"></span><input id="rValue" required></label>
+      </div>
+      <label><span data-i="rCat"></span><select id="rCat"></select></label>
+      <label><span data-i="rEv"></span><input id="rEvidence" type="url" placeholder="https://"></label>
+      <label><span data-i="rDesc"></span><textarea id="rText" maxlength="500"></textarea></label>
+      <label><span data-i="rImg"></span><input id="rImage" type="file" accept="image/*"></label>
+      <p class="meta" id="rImgInfo"></p>
+      <label><span data-i="rWa"></span><input id="rWhatsapp" type="tel" inputmode="tel" placeholder="01XXXXXXXXX"></label>
+      <div id="tsBox"></div>
+      <button class="btn" type="submit" data-i="rBtn"></button>
+      <div id="toast" role="status"></div>
+    </form>
+  </section>
+<section id="appeal">
+    <h2 data-i="aH"></h2><p class="sub" data-i="aS"></p>
+    <form class="report" id="appealForm">
+      <label><span data-i="aV"></span><input id="aValue" required></label>
+      <label><span data-i="aR"></span><textarea id="aReason" maxlength="500" required></textarea></label>
+      <label><span data-i="aE"></span><input id="aEvidence" type="url" placeholder="https://"></label>
+      <button class="btn" type="submit" data-i="aB"></button>
+      <div id="aToast" role="status" style="color:var(--safe)"></div>
+    </form>
+  </section>
+</main>
+<footer>
+  <nav class="flinks" id="flinks" aria-label="Legal"></nav>
+  <p data-i="foot"></p>
+  <p class="meta" id="dataDate"></p>
+</footer>
+</div>
+
+<dialog id="doc"><div id="docBody"></div><button class="btn alt" id="docClose" type="button" data-i="close" style="margin-top:14px"></button></dialog>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+"use strict";
+/** @typedef {"phone"|"email"|"url"|"profile"|"page"|"app"} CheckType */
+const TYPES = /** @type {CheckType[]} */ (["phone", "email", "url", "profile", "page", "app"]);
+const T = {
+  bn: {
+    nav1:"চেকার", nav2:"কীভাবে কাজ করে", nav3:"রিপোর্ট করুন",
+    h1:"অনলাইনে নিরাপদ থাকুন", lead:"ফোন নাম্বার, ইমেইল, ওয়েবসাইট, প্রোফাইল, পেজ বা অ্যাপ। প্রতারণার ঝুঁকি যাচাই করুন, প্রমাণসহ।",
+    check:"যাচাই করুন", demoText:"ফলাফল কেমন দেখায় দেখতে", demoBtn:"ডেমো দেখুন",
+    t1:"রেজিস্ট্রেশন লাগে না", t2:"প্রমাণভিত্তিক ফলাফল", t3:"আপনার তথ্য গোপন থাকে",
+    chH:"কী যাচাই করবেন", chS:"একটি সার্চ বক্স থেকে ছয় ধরনের পরীক্ষা।",
+    howH:"কীভাবে কাজ করে", s1t:"তথ্য দিন", s1d:"সন্দেহজনক নাম্বার, লিংক বা নাম লিখুন।",
+    s2t:"রিপোর্ট মেলানো", s2d:"যাচাই করা কমিউনিটি রিপোর্ট থেকে খোঁজা হয়।", s3t:"ঝুঁকি দেখুন", s3d:"রিপোর্টের সংখ্যা, ধরন ও প্রমাণ দেখুন।", s4t:"নিজে সিদ্ধান্ত নিন", s4d:"আমরা সতর্ক করি। সিদ্ধান্ত আপনার।",
+    fair:"আমরা কাউকে নিশ্চিতভাবে \"ভুয়া\" বলি না। ফলাফল হয় কম ঝুঁকি, সতর্কতা, উচ্চ ঝুঁকি অথবা যাচাই করা যায়নি। ভুল রিপোর্টের জন্য সংশোধনের সুযোগ আছে।",
+    rH:"প্রতারণার শিকার হয়েছেন? রিপোর্ট করুন", rS:"রিপোর্ট যাচাইয়ের পর যুক্ত হবে। পাসওয়ার্ড, OTP বা কার্ড নাম্বার লিখবেন না।",
+    rType:"ধরন", rVal:"তথ্য", rCat:"প্রতারণার ধরন", rEv:"প্রমাণের লিংক (ঐচ্ছিক)", rDesc:"কী ঘটেছিল", rBtn:"রিপোর্ট তৈরি করুন",
+    ok:"রিপোর্ট তৈরি হয়েছে এবং কপি করা হয়েছে।", empty:"উপরের বক্সে কিছু লিখুন।",
+    none:"কোনো রিপোর্ট পাওয়া যায়নি", low:"সতর্ক থাকুন", high:"উচ্চ ঝুঁকি", cnt:"টি রিপোর্ট", nr:"রিপোর্ট নেই",
+    noteNone:"এর মানে নিরাপদ নয়। লেনদেনের আগে নিজে যাচাই করুন।", noteSome:"এই তথ্য নিয়ে আগে অন্যরা অভিযোগ করেছেন।", demoTag:"ডেমো ফলাফল, আসল ডাটা নয়",
+    foot:"TRUSTSCAN কমিউনিটি রিপোর্টের উপর নির্ভর করে। \"কোনো রিপোর্ট নেই\" মানে নিরাপদ নয়। ফলাফল আইনি সিদ্ধান্ত নয়।",
+    type:{phone:"ফোন নাম্বার",email:"ইমেইল",url:"ওয়েবসাইট",profile:"সোশ্যাল প্রোফাইল",page:"পেজ",app:"অ্যাপ"},
+    desc:{phone:"স্প্যাম ও স্ক্যাম নাম্বারের রিপোর্ট।",email:"ভুয়া ও ফিশিং ইমেইল ঠিকানা।",url:"ভুয়া শপ ও ফিশিং ওয়েবসাইট।",profile:"Facebook, Instagram, TikTok, X, YouTube প্রোফাইল।",page:"ভুয়া ব্যবসা বা পেজ।",app:"ক্ষতিকর বা ভুয়া অ্যাপ।"},
+    ph:{phone:"যেমন: 017XXXXXXXX",email:"যেমন: name@example.com",url:"যেমন: example-shop.com",profile:"প্রোফাইল লিংক বা নাম",page:"পেজের নাম বা লিংক",app:"অ্যাপের নাম বা প্যাকেজ"},
+    cats:["ভুয়া অনলাইন শপ","ফিশিং / ভুয়া লগইন","লোন বা চাকরির প্রতারণা","ভুয়া পেমেন্ট / বিকাশ-নগদ","অন্যান্য"]
+  },
+  en: {
+    nav1:"Checkers", nav2:"How it works", nav3:"Report",
+    h1:"Stay safe online", lead:"Phone numbers, emails, websites, profiles, pages and apps. Check scam risk, backed by evidence.",
+    check:"Check now", demoText:"To see how a result looks,", demoBtn:"view demo",
+    t1:"No sign-up needed", t2:"Evidence-based results", t3:"Your input stays private",
+    chH:"What you can check", chS:"Six kinds of checks from one search box.",
+    howH:"How it works", s1t:"Enter details", s1d:"Type a suspicious number, link or name.",
+    s2t:"Match reports", s2d:"We search verified community reports.", s3t:"See the risk", s3d:"Review report count, type and evidence.", s4t:"Decide for yourself", s4d:"We warn you. The decision is yours.",
+    fair:"We never label anyone a scammer with certainty. Results are low risk, caution, high risk or unable to verify. Wrong reports can be corrected.",
+    rH:"Been scammed? Report it", rS:"Reports are added after review. Never include passwords, OTPs or card numbers.",
+    rType:"Type", rVal:"Details", rCat:"Scam category", rEv:"Evidence link (optional)", rDesc:"What happened", rBtn:"Create report",
+    ok:"Report created and copied.", empty:"Type something in the box above.",
+    none:"No reports found", low:"Be careful", high:"High risk", cnt:" reports", nr:"No reports",
+    noteNone:"This does not mean it is safe. Verify yourself before paying.", noteSome:"Others have reported this before.", demoTag:"Demo result, not real data",
+    foot:"TRUSTSCAN relies on community reports. \"No reports\" does not mean safe. Results are not legal judgments.",
+    type:{phone:"Phone",email:"Email",url:"Website",profile:"Social profile",page:"Page",app:"App"},
+    desc:{phone:"Spam and scam number reports.",email:"Fake and phishing email addresses.",url:"Fake shops and phishing websites.",profile:"Facebook, Instagram, TikTok, X, YouTube profiles.",page:"Fake business pages.",app:"Harmful or fake apps."},
+    ph:{phone:"e.g. 017XXXXXXXX",email:"e.g. name@example.com",url:"e.g. example-shop.com",profile:"Profile link or name",page:"Page name or link",app:"App name or package"},
+    cats:["Fake online shop","Phishing / fake login","Loan or job scam","Fake payment / bKash-Nagad","Other"]
+  }
+};
+const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+let lang = /** @type {"bn"|"en"} */ ("bn");
+let cur = /** @type {CheckType} */ ("url");
+const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
+const num = (n) => lang === "bn" ? String(n).replace(/\d/g, (d) => BN_DIGITS[+d]) : String(n);
+const esc = (s) => { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; };
+
+/** Normalize input so it matches stored data. */
+function normalize(type, raw) {
+  if (type === "url") {
+    // host (lower case) + path (case kept), without scheme, www, query, fragment or trailing slash
+    const r = raw.trim().replace(/^https?:\/\//i, "").replace(/^www\./i, "").split("#")[0].split("?")[0];
+    const i = r.indexOf("/");
+    return (i < 0 ? r : r.slice(0, i)).toLowerCase() + (i < 0 ? "" : r.slice(i).replace(/\/+$/, ""));
+  }
+  let s = raw.trim().toLowerCase();
+  if (type === "phone") s = s.replace(/\D/g, "").replace(/^880/, "0");
+  if (type === "profile" || type === "page") {
+    s = s.replace(/^https?:\/\/(www\.|m\.|web\.|mobile\.|mbasic\.)?/, "").split("#")[0];
+    if (!/\/profile\.php/.test(s)) s = s.split("?")[0];
+    s = s.replace(/\/+$/, "").replace(/^fb\.com\//, "facebook.com/");
+  }
+  if (type === "app") { const m = s.match(/[?&]id=([a-z0-9._]+)/); if (m) s = m[1]; }
+  return s;
+}
+/** A listed host matches every page on it; a listed full link matches only that page. */
+function matchHits(type, v, shard) {
+  const host = v.split("/")[0];
+  return shard.filter((r) => r && (r.v === v || (type === "url" && r.v === host)));
+}
+/** Shard key keeps each data file small. */
+const shardKey = (type, v) => (type === "phone" ? v.slice(0, 3) : v.slice(0, 2));
+
+async function loadShard(type, key) {
+  try {
+    const res = await fetch(`data/${type}/${encodeURIComponent(key)}.json`);
+    if (!res.ok) return [];
+    const json = await res.json();
+    return Array.isArray(json) ? json : [];
+  } catch (err) { console.warn("Shard load failed:", err); return []; }
+}
+
+function render(value, reports, isDemo) {
+  const t = T[lang], n = reports.length;
+  // Weight: a report from a verified threat feed counts as several user reports (field "w").
+  const wt = reports.reduce((a, r) => a + (Number(r.w) || 1), 0);
+  const level = wt === 0 ? "safe" : wt < 3 ? "warn" : "bad";
+  const title = wt === 0 ? t.none : wt < 3 ? t.low : t.high;
+  const pct = Math.min(100, wt === 0 ? 8 : wt * 28);
+  const items = reports.map((r) => `<li><b>${r.s && r.s !== "pending" && BADGE[r.s] ? `<span class="pl badge ${BADGE[r.s][1]}">${t[BADGE[r.s][0]]}</span>` : ""}${esc(r.c)}</b>${esc(r.d)}${safeUrl(r.u) ? ` <a href="${safeUrl(r.u)}" target="_blank" rel="noopener noreferrer">${t.src}</a>` : ""}</li>`).join("");
+  $("result").innerHTML = `<article class="verdict ${level}">
+    ${isDemo ? `<span class="demo-tag">${t.demoTag}</span>` : ""}
+    <div class="vhead"><h2 class="vtitle">${title}</h2><span class="pill">${n === 0 ? t.nr : num(n) + t.cnt}</span></div>
+    <p class="meta">${esc(value)}</p><div class="gauge" aria-hidden="true"><i></i></div>
+    <p class="meta">${n === 0 ? t.noteNone : t.noteSome}</p>${items ? `<ul class="reports">${items}</ul>` : ""}</article>`;
+  requestAnimationFrame(() => { const b = document.querySelector(".gauge i"); if (b) b.style.width = pct + "%"; });
+}
+
+async function onSearch(e) {
+  e.preventDefault();
+  const v = normalize(cur, /** @type {HTMLInputElement} */ ($("q")).value);
+  if (!v) { $("result").innerHTML = `<p class="meta">${T[lang].empty}</p>`; return; }
+  $("result").innerHTML = '<div class="skel"></div>';
+  const shard = await loadShard(cur, shardKey(cur, v));
+  const hits = matchHits(cur, v, shard);
+  render(v, hits, false);
+  addAnalysis(cur, v, /** @type {HTMLInputElement} */ ($("q")).value, hits.reduce((a, r) => a + (Number(r.w) || 1), 0));
+}
+function onDemo() {
+  render("fake-offer-shop.xyz", lang === "bn"
+    ? [{c:"ভুয়া অনলাইন শপ",d:"অগ্রিম টাকা নিয়ে পণ্য পাঠায়নি।"},{c:"ফিশিং / ভুয়া লগইন",d:"ভুয়া লগইন পেজে পাসওয়ার্ড চেয়েছে।"},{c:"ভুয়া পেমেন্ট / বিকাশ-নগদ",d:"ডেলিভারি চার্জের নামে টাকা নিয়েছে।"}]
+    : [{c:"Fake online shop",d:"Took advance payment and never shipped."},{c:"Phishing / fake login",d:"Asked for a password on a fake login page."},{c:"Fake payment / bKash-Nagad",d:"Collected a delivery fee, then vanished."}], true);
+}
+async function onReportLocal(e) {
+  e.preventDefault();
+  const type = /** @type {HTMLSelectElement} */ ($("rType")).value;
+  const v = normalize(/** @type {CheckType} */ (type), /** @type {HTMLInputElement} */ ($("rValue")).value);
+  if (!v) return;
+  const rec = { v, t: type, c: /** @type {HTMLSelectElement} */ ($("rCat")).value,
+    e: /** @type {HTMLInputElement} */ ($("rEvidence")).value.trim(),
+    d: /** @type {HTMLTextAreaElement} */ ($("rText")).value.trim().slice(0, 500) };
+  const text = JSON.stringify(rec);
+  try { await navigator.clipboard.writeText(text); $("toast").textContent = T[lang].ok; }
+  catch (err) { $("toast").textContent = T[lang].ok + " " + text; }
+}
+
+/** Apply the chosen language to all text. */
+function apply() {
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i]").forEach((el) => { const k = el.getAttribute("data-i"); if (k && t[k] !== undefined) el.textContent = t[k]; });
+  $("langBtn").textContent = lang === "bn" ? "EN" : "বাং";
+  $("tabs").innerHTML = TYPES.map((k) => `<button class="tab" data-type="${k}" aria-pressed="${k === cur}">${t.type[k]}</button>`).join("");
+  $("chGrid").innerHTML = TYPES.map((k) => `<button class="card btn-card" data-go="${k}"><b>${t.type[k]}</b><span>${t.desc[k]}</span></button>`).join("");
+  $("rType").innerHTML = `<option value="auto">${t.rAuto}</option>` + TYPES.map((k) => `<option value="${k}">${t.type[k]}</option>`).join("");
+  $("rCat").innerHTML = t.cats.map((c, i) => `<option value="${CAT_CODES[i]}">${c}</option>`).join("");
+  /** @type {HTMLInputElement} */ ($("q")).placeholder = t.ph[cur];
+  $("result").innerHTML = "";
+  renderExtras();
+}
+function setType(k) {
+  cur = k;
+  const q = /** @type {HTMLInputElement} */ ($("q")); q.value = "";
+  q.inputMode = k === "phone" ? "tel" : k === "email" ? "email" : k === "url" ? "url" : "text";
+  apply();
+}
+document.addEventListener("click", (e) => {
+  const el = /** @type {HTMLElement} */ (e.target).closest("[data-type],[data-go]");
+  if (!el) return;
+  const k = /** @type {CheckType} */ (el.getAttribute("data-type") || el.getAttribute("data-go"));
+  setType(k);
+  if (el.hasAttribute("data-go")) { window.scrollTo({ top: 0, behavior: "smooth" }); $("q").focus(); }
+});
+$("langBtn").addEventListener("click", () => { lang = lang === "bn" ? "en" : "bn"; apply(); });
+$("themeBtn").addEventListener("click", () => {
+  const r = document.documentElement;
+  const dark = r.getAttribute("data-theme") === "dark";
+  r.setAttribute("data-theme", dark ? "light" : "dark");
+});
+$("searchForm").addEventListener("submit", onSearch);
+$("demoBtn").addEventListener("click", onDemo);
+$("reportForm").addEventListener("submit", onReport);
+/* ================= Extra features (additive) ================= */
+Object.assign(T.bn, {
+  toolH:"সন্দেহজনক মেসেজ বিশ্লেষক", toolS:"SMS, ইনবক্স বা ইমেইলের লেখা পেস্ট করুন। ব্রাউজারেই বিশ্লেষণ হয়, কোথাও পাঠানো হয় না।", msgL:"মেসেজটি এখানে পেস্ট করুন", msgB:"বিশ্লেষণ করুন",
+  learnH:"প্রতারণা চেনার গাইড", learnS:"বাংলাদেশে সবচেয়ে বেশি দেখা যায় এমন ধরন।", helpH:"প্রতারিত হলে এখনই কী করবেন",
+  helpN:"নম্বরগুলো ব্যবহারের আগে সংশ্লিষ্ট প্রতিষ্ঠানের অফিসিয়াল সাইট থেকে মিলিয়ে নিন।",
+  anaH:"তাৎক্ষণিক পূর্ব-পরীক্ষা", anaS:"ঝুঁকির স্কোর, ব্যাখ্যাসহ", anaN:"এটি শুধু গঠন দেখে করা আন্দাজ। এটি প্রমাণ নয়, তাই নিজে যাচাই করুন।", copy:"সারাংশ কপি", copied:"কপি হয়েছে",
+  histH:"সাম্প্রতিক:", clr:"মুছুন", noFlag:"কাঠামোতে কোনো স্পষ্ট লাল পতাকা নেই (তবে এটি নিরাপদের প্রমাণ নয়)",
+  m0:"কোনো সতর্কতা পাওয়া যায়নি", m1:"সতর্ক থাকুন", m2:"স্ক্যামের সম্ভাবনা বেশি", mN:"টি সংকেত", mE:"আগে কিছু পেস্ট করুন।",
+  steps:["টাকা পাঠানো বন্ধ করুন, আর কোনো লেনদেন করবেন না","এখনই ব্যাংক বা মোবাইল ওয়ালেটে জানিয়ে অ্যাকাউন্ট ও লেনদেন আটকাতে বলুন","স্ক্রিনশট, নাম্বার, লিংক ও লেনদেন আইডি সংরক্ষণ করুন","পাসওয়ার্ড বদলান ও টু-ফ্যাক্টর চালু করুন","পুলিশে অভিযোগ করুন এবং এখানে রিপোর্ট দিয়ে অন্যদের সতর্ক করুন"],
+  hl:[["999","জাতীয় জরুরি সেবা"],["16247","bKash হেল্পলাইন"],["16167","Nagad হেল্পলাইন"]],
+  learn:[["ভুয়া bKash/Nagad এজেন্টের ফোন","ভুল করে টাকা পাঠিয়েছি বলে ফেরত চায়, OTP বা PIN চায়।","OTP/PIN কখনো দেবেন না। কল কেটে অফিসিয়াল হেল্পলাইনে জানান।"],["ভুয়া অনলাইন শপ বা পেজ","অস্বাভাবিক কম দাম, শুধু অগ্রিম টাকা চায়, ফোনে কথা বলে না।","ক্যাশ অন ডেলিভারি নিন। আগে পেজের পুরনো পোস্ট ও রিভিউ দেখুন।"],["চাকরি বা ঘরে বসে আয়","যোগ দিতে ফি চায়, নিশ্চিত বেতনের লোভ দেখায়।","আসল কোম্পানি যোগদানের আগে টাকা নেয় না।"],["লটারি বা পুরস্কার","না খেলেও জিতেছেন বলে, পুরস্কার পেতে ফি চায়।","পুরস্কারের জন্য টাকা দিতে হলে সেটাই প্রতারণা।"],["ঋণ অ্যাপ","কন্টাক্ট ও ছবির অনুমতি চায়, পরে হুমকি দেয়।","শুধু অফিসিয়াল স্টোরের স্বীকৃত অ্যাপ ব্যবহার করুন, অনুমতি দেখে নিন।"],["ভুয়া ডেলিভারি SMS","ছোট ফি দিতে লিংকে ক্লিক করতে বলে।","লিংকে ক্লিক না করে কুরিয়ারের অফিসিয়াল অ্যাপে ট্র্যাক করুন।"]]
+});
+Object.assign(T.en, {
+  toolH:"Suspicious message analyzer", toolS:"Paste an SMS, inbox or email text. It is analyzed in your browser and never sent anywhere.", msgL:"Paste the message here", msgB:"Analyze",
+  learnH:"Scam awareness guide", learnS:"Common scam types and how to respond.", helpH:"If you were scammed, act now",
+  helpN:"Verify these numbers on each organization's official site before use.",
+  anaH:"Instant pre-check", anaS:"risk score, explained", anaN:"This is an estimate from structure only. It is not proof, so verify yourself.", copy:"Copy summary", copied:"Copied",
+  histH:"Recent:", clr:"Clear", noFlag:"No obvious red flags in structure (this does not prove it is safe)",
+  m0:"No warning signs found", m1:"Be careful", m2:"Likely a scam", mN:" signals", mE:"Paste something first.",
+  steps:["Stop sending money and make no further transactions","Contact your bank or mobile wallet immediately to block the account and transactions","Save screenshots, numbers, links and transaction IDs","Change passwords and turn on two-factor authentication","File a police report and report it here to warn others"],
+  hl:[["999","National emergency service"],["16247","bKash helpline"],["16167","Nagad helpline"]],
+  learn:[["Fake bKash/Nagad agent call","Says money was sent by mistake and asks for a refund, OTP or PIN.","Never share OTP/PIN. Hang up and call the official helpline."],["Fake online shop or page","Unusually low prices, demands advance payment, avoids phone calls.","Choose cash on delivery. Check the page's older posts and reviews first."],["Job or work-from-home offer","Charges a joining fee and promises guaranteed income.","Real employers do not take money before you join."],["Lottery or prize","Says you won a draw you never entered and asks for a fee.","If you must pay to receive a prize, it is a scam."],["Loan apps","Wants access to contacts and photos, then threatens you.","Use only recognized apps from official stores and review permissions."],["Fake delivery SMS","Asks you to click a link to pay a small fee.","Do not click. Track the parcel in the courier's official app."]]
+});
+
+const sg = (l, bn, en) => ({ l, bn, en });
+const SHORT = ["bit.ly","tinyurl.com","t.co","goo.gl","cutt.ly","is.gd","rb.gy"];
+const BAD_TLD = [".xyz",".top",".click",".icu",".shop",".live",".site",".buzz",".work",".cfd",".sbs"];
+const BRANDS = ["bkash","nagad","rocket","facebook","paypal","google","amazon","daraz","pathao","binance","whatsapp","instagram","netflix","apple"];
+const DISPOSABLE = ["mailinator.com","10minutemail.com","guerrillamail.com","tempmail.com","yopmail.com","trashmail.com","sharklasers.com","getnada.com"];
+const FREE = ["gmail.com","yahoo.com","outlook.com","hotmail.com","icloud.com"];
+const OPS = { "013":"Grameenphone","017":"Grameenphone","014":"Banglalink","019":"Banglalink","015":"Teletalk","016":"Robi/Airtel","018":"Robi/Airtel" };
+const SCAMWORDS = /giveaway|lottery|prize|free|loan|earn|invest|income|job|offer|লটারি|ইনকাম|লোন/i;
+const officialOf = (h, b) => h === b + ".com" || h.endsWith("." + b + ".com") || h === b + ".com.bd" || h.endsWith("." + b + ".com.bd");
+
+/** Rule-based, explainable pre-check that runs fully in the browser. */
+function precheck(type, v, raw) {
+  if (type === "url") v = v.split("/")[0]; // structural checks look at the host only
+  const s = [];
+  if (type === "url") {
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(v)) s.push(sg("bad","ডোমেইনের বদলে IP ঠিকানা ব্যবহার হয়েছে","Uses a raw IP address instead of a domain"));
+    if (SHORT.includes(v)) s.push(sg("warn","লিংক ছোট করার সেবা, আসল গন্তব্য লুকানো থাকে","URL shortener hides the real destination"));
+    if (v.includes("xn--")) s.push(sg("bad","অদ্ভুত অক্ষরের (punycode) ডোমেইন, নকল ঠিকানা হতে পারে","Punycode domain, may imitate another address"));
+    if (BAD_TLD.some((x) => v.endsWith(x))) s.push(sg("warn","স্ক্যামে বেশি ব্যবহৃত ডোমেইন শেষাংশ","Domain ending often abused by scam sites"));
+    if ((v.match(/-/g) || []).length >= 2) s.push(sg("warn","ডোমেইনে অনেক হাইফেন","Many hyphens in the domain"));
+    if (v.length > 30) s.push(sg("warn","ডোমেইন অস্বাভাবিক লম্বা","Unusually long domain"));
+    BRANDS.forEach((b) => { if (v.includes(b) && !officialOf(v, b)) s.push(sg("bad",`"${b}" নামের নকল ডোমেইন হতে পারে`,`Possible lookalike of "${b}"`)); });
+    if (/^http:\/\//i.test(raw.trim())) s.push(sg("warn","HTTPS নেই, সংযোগ অনিরাপদ","No HTTPS, connection is not secure"));
+  } else if (type === "phone") {
+    if (/^01[3-9]\d{8}$/.test(v)) s.push(sg("ok",`বাংলাদেশি ফরম্যাট ঠিক, অপারেটর: ${OPS[v.slice(0,3)] || "?"}`,`Valid Bangladeshi format, operator: ${OPS[v.slice(0,3)] || "?"}`));
+    else if (/^\+?(?!880)\d{8,15}$/.test(raw.replace(/[\s-]/g,"")) && !v.startsWith("0")) s.push(sg("warn","বিদেশি নম্বর, অচেনা বিদেশি কল সন্দেহজনক হতে পারে","International number, unknown foreign callers can be suspicious"));
+    else s.push(sg("warn","বাংলাদেশি মোবাইল নম্বরের ফরম্যাটে মেলে না","Does not match a Bangladeshi mobile format"));
+    if (/(\d)\1{5,}/.test(v)) s.push(sg("warn","একই অঙ্ক বারবার আছে","Repeated digits pattern"));
+  } else if (type === "email") {
+    const m = v.match(/^([^@\s]+)@([^@\s]+\.[a-z]{2,})$/);
+    if (!m) s.push(sg("bad","ইমেইল ঠিকানার ফরম্যাট ভুল","Invalid email format"));
+    else {
+      const [, local, dom] = m;
+      if (DISPOSABLE.includes(dom)) s.push(sg("bad","অস্থায়ী (disposable) ইমেইল সেবা","Disposable email provider"));
+      if (BAD_TLD.some((x) => dom.endsWith(x))) s.push(sg("warn","স্ক্যামে বেশি ব্যবহৃত ডোমেইন শেষাংশ","Domain ending often abused by scam sites"));
+      BRANDS.forEach((b) => { if ((local.includes(b) && FREE.includes(dom)) || (dom.includes(b) && !officialOf(dom, b))) s.push(sg("bad",`"${b}" নাম ব্যবহার করে অফিসিয়াল সাজার চেষ্টা`,`Uses "${b}" to look official`)); });
+      if (/support|care|official|helpline|service/.test(local) && FREE.includes(dom)) s.push(sg("warn","ফ্রি ইমেইলে \"সাপোর্ট/অফিসিয়াল\" ধরনের নাম","Free email with a \"support/official\" style name"));
+    }
+  } else {
+    if (SCAMWORDS.test(v)) s.push(sg("warn","নামে লোভ দেখানোর শব্দ আছে (যেমন giveaway, loan, earn)","Name contains bait words (e.g. giveaway, loan, earn)"));
+    BRANDS.forEach((b) => { if (v.includes(b) && /official|support|care|helpline|agent|service/.test(v)) s.push(sg("bad",`"${b}" নামে অফিসিয়াল সাজার ধরন`,`Impersonation-style naming of "${b}"`)); });
+    if (/\d{4,}/.test(v)) s.push(sg("warn","নামে অনেক সংখ্যা","Many digits in the name"));
+  }
+  if (!s.length) s.push(sg("ok", T.bn.noFlag, T.en.noFlag));
+  const score = Math.min(100, s.reduce((a, x) => a + (x.l === "bad" ? 30 : x.l === "warn" ? 15 : 0), 0));
+  return { s, score };
+}
+
+function addAnalysis(type, v, raw, dbWt = 0) {
+  const t = T[lang], pre = precheck(type, v, raw);
+  // A database listing outranks the structural estimate, so the two never contradict each other.
+  const s = pre.s.filter((x) => !(dbWt > 0 && x.l === "ok"));
+  if (dbWt > 0) s.unshift(sg("bad", "বিশ্বস্ত থ্রেট ডাটায় ফিশিং হিসেবে তালিকাভুক্ত", "Listed as phishing in trusted threat data"));
+  // Official list wins over everything; look-alike names of watched brands add risk.
+  const off = officialMatch(type, v);
+  if (off) { s.length = 0; s.push(sg("ok", `অফিসিয়াল: ${off.n} (${off.v})`, `Official: ${off.n} (${off.v})`)); }
+  const lk = off ? [] : lookalike(type, v);
+  lk.forEach((x) => s.unshift(x));
+  const base = dbWt >= 3 ? Math.max(pre.score, 90) : dbWt > 0 ? Math.max(pre.score, 55) : pre.score;
+  const score = off ? 0 : Math.min(100, base + lk.reduce((a, x) => a + (x.l === "bad" ? 30 : 15), 0));
+  const lvl = score >= 45 ? "bad" : score >= 15 ? "warn" : "safe";
+  const box = document.querySelector(".verdict");
+  if (!box) return;
+  const cnt = box.querySelector(".pill") ? box.querySelector(".pill").textContent : "";
+  box.insertAdjacentHTML("beforeend", `<div class="ana">${off ? `<div class="offbadge">✓ ${t.offH}: ${esc(off.n)}</div>` : ""}<h3>${t.anaH}</h3><div class="score ${lvl}"><b>${num(score)}/100</b><span>${t.anaS}</span></div>
+    <ul class="sig">${s.map((x) => `<li class="${x.l}">${esc(x[lang])}</li>`).join("")}</ul><p class="meta">${dbWt >= 3 ? (lang === "bn" ? "এই লিংকে কোনো তথ্য বা টাকা দেবেন না। সাম্প্রতিক ডাটায় এটি প্রতারণার ঝুঁকিতে তালিকাভুক্ত।" : "Do not enter details or pay on this link. It is currently listed as a fraud risk in recent threat data.") : dbWt > 0 ? (lang === "bn" ? "এ নিয়ে অভিযোগ এসেছে। লেনদেনের আগে সতর্ক থাকুন।" : "Complaints have been reported about this. Be careful before any transaction.") : t.anaN}</p>
+    ${lvl !== "safe" || dbWt > 0 ? `<div class="todo"><b>${t.todoH}</b><ol><li>${t.todo1}</li><li>${t.todo2}</li><li>${t.todo3}</li><li>${t.todo4}</li></ol></div>` : ""}<p class="meta">${t.checkedAt}: ${new Date().toLocaleString(lang === "bn" ? "bn-BD" : "en-GB")}</p>
+    <div class="btnrow" style="margin-top:10px"><button class="btn alt" type="button" id="cpBtn">${t.copy}</button><button class="btn alt" type="button" id="shBtn">${t.shareB}</button><button class="btn alt" type="button" id="apBtn">${t.appealB}</button></div></div>`);
+  $("cpBtn").addEventListener("click", async () => {
+    const txt = `TRUSTSCAN | ${v} | ${cnt} | pre-check ${score}/100`;
+    try { await navigator.clipboard.writeText(txt); $("cpBtn").textContent = t.copied; } catch (err) { $("cpBtn").textContent = txt; }
+  });
+  $("shBtn").addEventListener("click", () => shareCard(v, cnt, score, lvl));
+  $("apBtn").addEventListener("click", () => { /** @type {HTMLInputElement} */ ($("aValue")).value = v; $("appeal").scrollIntoView({ behavior: "smooth" }); });
+  if (type === "url" && !off) remoteCheck(v.split("/")[0], box);
+  pushHist(type, v);
+}
+
+/* Recent checks, stored only on this device */
+function getHist() { try { return JSON.parse(localStorage.getItem("ts_hist") || "[]"); } catch (e) { return []; } }
+function pushHist(type, v) {
+  try { const h = getHist().filter((x) => !(x.t === type && x.v === v)); h.unshift({ t: type, v }); localStorage.setItem("ts_hist", JSON.stringify(h.slice(0, 8))); } catch (e) { /* storage unavailable */ }
+  renderHist();
+}
+function renderHist() {
+  const h = getHist(), t = T[lang];
+  $("history").innerHTML = h.length ? `<span class="hl">${t.histH}</span>` + h.map((x, i) => `<button class="chip" data-h="${i}">${esc(x.v)}</button>`).join("") + `<button class="chip" id="hClr">${t.clr}</button>` : "";
+}
+document.addEventListener("click", (e) => {
+  const el = /** @type {HTMLElement} */ (e.target).closest("[data-h],#hClr");
+  if (!el) return;
+  if (el.id === "hClr") { try { localStorage.removeItem("ts_hist"); } catch (er) { /* ignore */ } renderHist(); return; }
+  const x = getHist()[+el.getAttribute("data-h")];
+  if (!x) return;
+  setType(x.t); /** @type {HTMLInputElement} */ ($("q")).value = x.v;
+  /** @type {HTMLFormElement} */ ($("searchForm")).requestSubmit();
+});
+
+/* Message analyzer */
+const MSG = [
+  [/urgent|immediately|last chance|within \d+ ?(hours|hrs)|জরুরি|এখনই|দ্রুত|আজকের মধ্যে/i, "তাড়াহুড়ো করানোর চেষ্টা", "Creates false urgency"],
+  [/\botp\b|\bpin\b|password|পিন|ওটিপি|পাসওয়ার্ড/i, "OTP, PIN বা পাসওয়ার্ড চাওয়া হয়েছে। এগুলো কাউকে দেবেন না", "Asks for OTP, PIN or password. Never share these"],
+  [/winner|lottery|prize|congratulations|জিতেছেন|লটারি|পুরস্কার|অভিনন্দন/i, "পুরস্কার বা লটারির লোভ", "Prize or lottery bait"],
+  [/send money|cash ?out|recharge|bkash|nagad|টাকা পাঠান|বিকাশ|নগদ|ক্যাশ আউট/i, "টাকা পাঠানোর অনুরোধ বা মোবাইল ব্যাংকিং প্রসঙ্গ", "Money transfer or mobile banking request"],
+  [/blocked|suspended|legal action|police|ব্লক|বন্ধ হয়ে|মামলা|গ্রেফতার/i, "অ্যাকাউন্ট বন্ধ বা আইনি হুমকি", "Account suspension or legal threat"],
+  [/https?:\/\/|www\.|\b[a-z0-9-]+\.(xyz|top|click|link|icu|buzz)\b/i, "সন্দেহজনক লিংক আছে। ক্লিক করবেন না", "Contains a suspicious link. Do not click"],
+  [/work from home|earn daily|investment|guaranteed|ঘরে বসে আয়|ইনকাম|বিনিয়োগ/i, "নিশ্চিত আয় বা বিনিয়োগের লোভ", "Guaranteed income or investment bait"]
+];
+function analyzeMessage() {
+  const t = T[lang], txt = /** @type {HTMLTextAreaElement} */ ($("msgIn")).value.trim();
+  if (!txt) { $("msgOut").innerHTML = `<p class="meta">${t.mE}</p>`; return; }
+  const hits = MSG.filter((m) => m[0].test(txt)).map((m) => (lang === "bn" ? m[1] : m[2]));
+  const lvl = hits.length >= 3 ? "bad" : hits.length ? "warn" : "safe";
+  const title = hits.length >= 3 ? t.m2 : hits.length ? t.m1 : t.m0;
+  $("msgOut").innerHTML = `<article class="verdict ${lvl}"><div class="vhead"><h3 class="vtitle">${title}</h3><span class="pill">${num(hits.length)}${t.mN}</span></div>
+    ${hits.length ? `<ul class="sig" style="margin-top:12px">${hits.map((h) => `<li class="warn">${esc(h)}</li>`).join("")}</ul>` : ""}<p class="meta">${t.anaN}</p></article>`;
+}
+$("msgBtn").addEventListener("click", analyzeMessage);
+
+/** Re-render language-dependent extra blocks. */
+function renderExtras() {
+  const t = T[lang];
+  $("learnList").innerHTML = t.learn.map((x) => `<details><summary>${x[0]}</summary><p><b>${lang === "bn" ? "লক্ষণ" : "Signs"}:</b> ${x[1]}</p><p><b>${lang === "bn" ? "করণীয়" : "What to do"}:</b> ${x[2]}</p></details>`).join("");
+  $("helpGrid").innerHTML = t.hl.map((x) => `<a class="card" href="tel:${x[0]}"><span class="big">${x[0]}</span><br><span>${x[1]}</span></a>`).join("")
+    + `<div class="card"><ol class="help-steps">${t.steps.map((x) => `<li>${x}</li>`).join("")}</ol></div>`;
+  $("msgOut").innerHTML = "";
+  renderHist();
+  renderMore();
+}
+/* ================= Professional additions ================= */
+Object.assign(T.bn, {
+  bH:"একসাথে অনেকগুলো চেক ও QR স্ক্যান", bS:"প্রতি লাইনে একটি করে লিংক, নাম্বার বা ইমেইল লিখুন (সর্বোচ্চ ২০টি)। অথবা QR কোড স্ক্যান করুন।", bL:"তালিকা", bB:"সব চেক করুন", qrB:"ক্যামেরায় QR স্ক্যান", qrF:"QR ছবি আপলোড",
+  qrNo:"এই ডিভাইস বা ব্রাউজারে QR স্ক্যান সমর্থিত নয়।", qrCam:"ক্যামেরা চালু করা যায়নি। QR ছবি আপলোড করুন।", qrNone:"ছবিতে QR কোড পাওয়া যায়নি।",
+  trH:"বাংলাদেশে এখন ট্রেন্ডিং স্ক্যাম", trS:"যাচাইকৃত রিপোর্ট থেকে সংকলিত।", trNone:"ডাটা যোগ হলে এখানে সাপ্তাহিক ট্রেন্ড দেখাবে।",
+  aH:"ভুল রিপোর্ট? আপিল করুন", aS:"আপনার তথ্য ভুলভাবে রিপোর্ট হলে প্রমাণসহ জানান। পর্যালোচনা করে সংশোধন বা মুছে দেওয়া হবে।", aV:"যে তথ্য নিয়ে আপিল", aR:"আপিলের কারণ", aE:"প্রমাণের লিংক (ঐচ্ছিক)", aB:"আপিল তৈরি করুন", aOk:"আপিল তৈরি হয়েছে এবং কপি করা হয়েছে।",
+  close:"বন্ধ করুন", shareB:"ছবি কার্ড", shareNow:"শেয়ার করুন", cardHint:"ছবিটি চেপে ধরে সেভ করুন, অথবা শেয়ার বাটন ব্যবহার করুন।", cardNote:"শুধু ইঙ্গিত, প্রমাণ নয়",
+  checkedAt:"যাচাইয়ের সময়", dataUpd:"ডাটা সর্বশেষ আপডেট", appealB:"ভুল? আপিল", sv:"যাচাইকৃত", sp:"অপেক্ষমাণ", sd:"বিতর্কিত", cRep:"রিপোর্ট", cScore:"স্কোর", cRes:"ফলাফল", cType:"ধরন", cVal:"তথ্য"
+});
+Object.assign(T.en, {
+  bH:"Batch check and QR scan", bS:"Enter one link, number or email per line (max 20), or scan a QR code.", bL:"List", bB:"Check all", qrB:"Scan QR with camera", qrF:"Upload QR image",
+  qrNo:"QR scanning is not supported on this device or browser.", qrCam:"Could not start the camera. Upload a QR image instead.", qrNone:"No QR code found in the image.",
+  trH:"Trending scams in Bangladesh", trS:"Compiled from verified reports.", trNone:"Weekly trends will appear here once data is added.",
+  aH:"Wrongly reported? Appeal", aS:"If your details were reported by mistake, tell us with evidence. We review, correct or remove.", aV:"Details you are appealing", aR:"Reason for appeal", aE:"Evidence link (optional)", aB:"Create appeal", aOk:"Appeal created and copied.",
+  close:"Close", shareB:"Image card", shareNow:"Share", cardHint:"Press and hold the image to save it, or use Share.", cardNote:"Indicative only, not proof",
+  checkedAt:"Checked at", dataUpd:"Data last updated", appealB:"Wrong? Appeal", sv:"Verified", sp:"Pending", sd:"Disputed", cRep:"Reports", cScore:"Score", cRes:"Result", cType:"Type", cVal:"Item"
+});
+const BADGE = { verified: ["sv", "safe"], pending: ["sp", "warn"], disputed: ["sd", "bad"] };
+const DOCS = {
+  about: { bn: ["আমাদের সম্পর্কে", "TRUSTSCAN একটি বিনামূল্যের, কমিউনিটি-ভিত্তিক যাচাই প্ল্যাটফর্ম। ফোন নাম্বার, ইমেইল, ওয়েবসাইট, প্রোফাইল, পেজ ও অ্যাপ নিয়ে প্রকাশ্য রিপোর্ট এবং কাঠামোগত সংকেত দেখিয়ে আপনাকে সতর্ক করে। আমরা কাউকে নিশ্চিতভাবে প্রতারক বলি না। সিদ্ধান্ত সবসময় আপনার।"],
+    en: ["About", "TRUSTSCAN is a free, community-based verification platform. It warns you using public reports and structural signals about phone numbers, emails, websites, profiles, pages and apps. We never label anyone a scammer with certainty. The decision is always yours."] },
+  privacy: { bn: ["গোপনীয়তা নীতি", "যাচাইয়ের জন্য রেজিস্ট্রেশন লাগে না। পূর্ব-পরীক্ষা ও মেসেজ বিশ্লেষণ আপনার ব্রাউজারেই হয়, কোথাও পাঠানো হয় না। সাম্প্রতিক সার্চ শুধু আপনার ডিভাইসে থাকে এবং \"মুছুন\" চাপলে মুছে যায়। রিপোর্টে আপনি যা লিখবেন শুধু সেটুকুই আমরা পাই, তাই পাসওয়ার্ড, OTP, কার্ড নাম্বার বা অন্যের ব্যক্তিগত তথ্য লিখবেন না। প্রকাশের সময় ফোন ও ইমেইলের ব্যক্তিগত অংশ আংশিক লুকানো হবে।"],
+    en: ["Privacy Policy", "No registration is needed to check. Pre-checks and message analysis run in your browser and are not sent anywhere. Recent searches stay on your device and are erased when you press Clear. We only receive what you type into a report, so never include passwords, OTPs, card numbers or other people's private details. When published, the private parts of phone numbers and emails are partly masked."] },
+  terms: { bn: ["ব্যবহারের শর্ত", "সেবাটি তথ্যের উদ্দেশ্যে, ব্যবহার আপনার নিজ দায়িত্বে। মিথ্যা রিপোর্ট, হয়রানি, ডক্সিং বা বেআইনি কাজে ব্যবহার নিষিদ্ধ। রিপোর্ট পর্যালোচনার পর যুক্ত বা মুছে দেওয়া হতে পারে। তথ্যের নির্ভুলতা বা প্রাপ্যতার নিশ্চয়তা আমরা দিই না।"],
+    en: ["Terms of Use", "The service is for information only and used at your own risk. False reports, harassment, doxxing and unlawful use are prohibited. Reports may be added or removed after review. We do not guarantee accuracy or availability."] },
+  disclaimer: { bn: ["দায় অস্বীকার", "ফলাফল ইঙ্গিতমূলক, এটি আইনি সিদ্ধান্ত বা চূড়ান্ত প্রমাণ নয়। \"কোনো রিপোর্ট নেই\" মানে নিরাপদ নয়। ফলাফল কমিউনিটি রিপোর্ট ও নিয়মভিত্তিক সংকেতের উপর নির্ভর করে এবং সময়ের সাথে বদলায়। আর্থিক লেনদেনের আগে নিজে যাচাই করুন।"],
+    en: ["Disclaimer", "Results are indicative, not a legal ruling or final proof. \"No reports\" does not mean safe. Results rely on community reports and rule-based signals and change over time. Verify yourself before any financial transaction."] },
+  contact: { bn: ["যোগাযোগ", "অভিযোগ, সংশোধন বা সহযোগিতার জন্য ইমেইল করুন: contact@your-domain.example (আসল ঠিকানা চালুর সময় বসবে)।"],
+    en: ["Contact", "For complaints, corrections or partnerships, email: contact@your-domain.example (the real address is set at launch)."] }
+};
+function openDlg() { /** @type {HTMLDialogElement} */ ($("doc")).showModal(); }
+$("docClose").addEventListener("click", () => /** @type {HTMLDialogElement} */ ($("doc")).close());
+
+/* Batch checker */
+function guessType(s) {
+  if (s.includes("@")) return "email";
+  if (/^\+?[\d\s-]{8,}$/.test(s)) return "phone";
+  if (/^https?:\/\//i.test(s) || /^[\w-]+(\.[\w-]+)+/.test(s)) return "url";
+  return "page";
+}
+async function runBatch() {
+  const t = T[lang];
+  const lines = /** @type {HTMLTextAreaElement} */ ($("bIn")).value.split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 20);
+  if (!lines.length) { $("bOut").innerHTML = `<p class="meta">${t.mE}</p>`; return; }
+  $("bOut").innerHTML = '<div class="skel"></div>';
+  const rows = [];
+  for (const raw of lines) {
+    const type = guessType(raw), v = normalize(type, raw);
+    const hits = matchHits(type, v, await loadShard(type, shardKey(type, v)));
+    const { score } = precheck(type, v, raw);
+    const wt = hits.reduce((a, r) => a + (Number(r.w) || 1), 0);
+    const lvl = wt >= 3 || score >= 45 ? "bad" : wt || score >= 15 ? "warn" : "safe";
+    const word = lvl === "bad" ? t.high : lvl === "warn" ? t.low : t.nr;
+    rows.push(`<tr><td>${esc(v)}</td><td>${t.type[type]}</td><td>${num(hits.length)}</td><td>${num(score)}/100</td><td><span class="pl ${lvl}">${word}</span></td></tr>`);
+  }
+  $("bOut").innerHTML = `<div class="tbl"><table><thead><tr><th>${t.cVal}</th><th>${t.cType}</th><th>${t.cRep}</th><th>${t.cScore}</th><th>${t.cRes}</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+}
+$("bBtn").addEventListener("click", runBatch);
+
+/* QR scanner: BarcodeDetector first, jsQR as fallback */
+let qrStream = null;
+async function decodeSource(src, w, h) {
+  try { if ("BarcodeDetector" in window) { const r = await new BarcodeDetector({ formats: ["qr_code"] }).detect(src); if (r.length) return r[0].rawValue; } } catch (e) { /* fall through to jsQR */ }
+  if (typeof jsQR === "function") {
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d"); x.drawImage(src, 0, 0, w, h);
+    const q = jsQR(x.getImageData(0, 0, w, h).data, w, h);
+    return q ? q.data : null;
+  }
+  return null;
+}
+function useQr(text) {
+  const s = text.trim(); let type = "url", val = s;
+  if (/^tel:/i.test(s)) { type = "phone"; val = s.slice(4); }
+  else if (/^mailto:/i.test(s)) { type = "email"; val = s.slice(7).split("?")[0]; }
+  else if (!/^https?:\/\//i.test(s) && !/^[\w-]+(\.[\w-]+)+/.test(s)) type = "page";
+  setType(type); /** @type {HTMLInputElement} */ ($("q")).value = val;
+  /** @type {HTMLFormElement} */ ($("searchForm")).requestSubmit();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function stopCam() {
+  if (qrStream) { qrStream.getTracks().forEach((tr) => tr.stop()); qrStream = null; }
+  const v = /** @type {HTMLVideoElement} */ ($("qrVid")); v.hidden = true; v.srcObject = null;
+}
+async function scanFile(file) {
+  const t = T[lang];
+  try {
+    const bmp = await createImageBitmap(file);
+    const r = await decodeSource(bmp, bmp.width, bmp.height);
+    if (r) useQr(r); else $("bOut").innerHTML = `<p class="meta">${typeof jsQR === "function" || "BarcodeDetector" in window ? t.qrNone : t.qrNo}</p>`;
+  } catch (e) { $("bOut").innerHTML = `<p class="meta">${t.qrNone}</p>`; }
+}
+async function scanCamera() {
+  const t = T[lang], v = /** @type {HTMLVideoElement} */ ($("qrVid"));
+  if (qrStream) { stopCam(); return; }
+  if (!("BarcodeDetector" in window) && typeof jsQR !== "function") { $("bOut").innerHTML = `<p class="meta">${t.qrNo}</p>`; return; }
+  try { qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }); }
+  catch (e) { $("bOut").innerHTML = `<p class="meta">${t.qrCam}</p>`; return; }
+  v.srcObject = qrStream; v.hidden = false; await v.play();
+  const end = Date.now() + 45000;
+  const tick = async () => {
+    if (!qrStream) return;
+    if (Date.now() > end) { stopCam(); return; }
+    const r = v.videoWidth ? await decodeSource(v, v.videoWidth, v.videoHeight) : null;
+    if (r) { stopCam(); useQr(r); return; }
+    setTimeout(tick, 300);
+  };
+  tick();
+}
+$("qrBtn").addEventListener("click", scanCamera);
+$("qrFile").addEventListener("change", (e) => { const f = /** @type {HTMLInputElement} */ (e.target).files[0]; if (f) scanFile(f); });
+
+/* Shareable image card (canvas) */
+let lastFile = null;
+function shareCard(v, cnt, score, lvl) {
+  const t = T[lang], c = document.createElement("canvas"); c.width = 1080; c.height = 1080;
+  const x = c.getContext("2d"), col = { safe: "#13875B", warn: "#B26B00", bad: "#C23B28" }[lvl];
+  const word = lvl === "bad" ? t.m2 : lvl === "warn" ? t.m1 : t.m0;
+  x.fillStyle = "#FFFFFF"; x.fillRect(0, 0, 1080, 1080);
+  x.fillStyle = "#07182B"; x.fillRect(0, 0, 1080, 170);
+  x.fillStyle = "#22C7E0"; x.font = `700 64px Inter, 'Hind Siliguri', sans-serif`; x.fillText("TRUSTSCAN", 60, 110);
+  x.fillStyle = "#56667A"; x.font = `500 38px 'Hind Siliguri', Inter, sans-serif`; x.fillText(t.anaH, 60, 270);
+  x.fillStyle = "#0B1B2E"; x.font = `700 54px Inter, 'Hind Siliguri', sans-serif`; x.fillText(v.length > 30 ? v.slice(0, 29) + "…" : v, 60, 350);
+  x.fillStyle = col; x.font = `700 230px Inter, sans-serif`; x.fillText(String(score), 60, 620);
+  x.fillStyle = "#56667A"; x.font = `600 60px Inter, sans-serif`; x.fillText("/ 100", 560, 620);
+  x.fillStyle = col; x.font = `700 70px 'Hind Siliguri', Inter, sans-serif`; x.fillText(word, 60, 760);
+  x.fillStyle = "#0B1B2E"; x.font = `500 44px 'Hind Siliguri', Inter, sans-serif`; x.fillText(cnt, 60, 840);
+  x.fillStyle = "#56667A"; x.font = `500 32px 'Hind Siliguri', Inter, sans-serif`; x.fillText(t.cardNote + " • " + new Date().toISOString().slice(0, 10), 60, 1010);
+  c.toBlob((b) => { if (b) lastFile = new File([b], "trustscan.png", { type: "image/png" }); });
+  $("docBody").innerHTML = `<img alt="TRUSTSCAN" src="${c.toDataURL("image/png")}" style="width:100%;border-radius:10px"><p>${t.cardHint}</p><button class="btn" id="shNow" type="button">${t.shareNow}</button>`;
+  $("shNow").addEventListener("click", async () => {
+    try {
+      if (lastFile && navigator.canShare && navigator.canShare({ files: [lastFile] })) await navigator.share({ files: [lastFile], title: "TRUSTSCAN" });
+      else if (navigator.share) await navigator.share({ title: "TRUSTSCAN", text: `${v} • ${score}/100` });
+    } catch (e) { /* share cancelled or unavailable */ }
+  });
+  openDlg();
+}
+
+/* Appeal form */
+$("appealForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const rec = { k: "appeal", v: /** @type {HTMLInputElement} */ ($("aValue")).value.trim().toLowerCase(),
+    r: /** @type {HTMLTextAreaElement} */ ($("aReason")).value.trim().slice(0, 500), e: /** @type {HTMLInputElement} */ ($("aEvidence")).value.trim() };
+  const text = JSON.stringify(rec);
+  try { await navigator.clipboard.writeText(text); $("aToast").textContent = T[lang].aOk; }
+  catch (err) { $("aToast").textContent = T[lang].aOk + " " + text; }
+});
+
+/* Footer, data date, trending (data files are optional) */
+const getJson = async (p, d) => { try { const r = await fetch(p); return r.ok ? await r.json() : d; } catch (e) { return d; } };
+const metaP = getJson("data/meta.json", null), trendP = getJson("data/trending.json", []);
+async function renderMore() {
+  const t = T[lang];
+  $("flinks").innerHTML = Object.keys(DOCS).map((k) => `<button class="linkbtn" type="button" data-doc="${k}">${DOCS[k][lang][0]}</button>`).join("");
+  const m = await metaP, tr = await trendP;
+  $("dataDate").textContent = t.dataUpd + ": " + (m && m.updated ? m.updated : "—");
+  const list = Array.isArray(tr) ? tr.slice(0, 6) : [];
+  $("trSub").textContent = list.length ? t.trS : t.trNone;
+  metaCounts = (m && m.counts) || {};
+  renderBrTabs();
+  renderWorld();
+  renderWeek();
+  $("trGrid").innerHTML = list.map((x) => `<div class="card"><b>${esc(x[lang] || x.en || x.bn || "")}</b><span>${num(x.n || 0)} ${t.cRep}</span></div>`).join("");
+}
+document.addEventListener("click", (e) => {
+  const el = /** @type {HTMLElement} */ (e.target).closest("[data-doc]");
+  if (!el) return;
+  const d = DOCS[el.getAttribute("data-doc")][lang];
+  $("docBody").innerHTML = `<h2>${d[0]}</h2><p>${typeof d[1] === "function" ? d[1]() : d[1]}</p>`;
+  openDlg();
+});
+
+/* Text size and scroll reveal */
+let fsIdx = 0;
+$("fontBtn").addEventListener("click", () => { fsIdx = (fsIdx + 1) % 3; document.documentElement.style.setProperty("--fs", String([1, 1.12, 1.25][fsIdx])); });
+if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { threshold: 0.08 });
+  document.querySelectorAll("main section").forEach((s) => { s.classList.add("rv"); io.observe(s); });
+}
+/* ================= Report intake (Cloudflare Worker) and category browser ================= */
+// Fill these two after the Cloudflare setup. While REPORT_ENDPOINT is empty, the form only copies the report.
+const CONFIG = { REPORT_ENDPOINT: "", TURNSTILE_SITE_KEY: "" };
+const CAT_CODES = ["shop", "phish", "loan", "pay", "other"];
+Object.assign(T.bn, {
+  rAuto: "স্বয়ংক্রিয় (নিজে বেছে নেবে)", rImg: "প্রমাণের ছবি (ঐচ্ছিক, নিজে থেকে ১০০ KB-তে ছোট হবে)", rWa: "আপনার WhatsApp নম্বর (ঐচ্ছিক, প্রকাশ হবে না)",
+  rSent: "ধন্যবাদ! রিপোর্ট জমা হয়েছে। যাচাইয়ের পর পুরোপুরি যোগ হবে।", rErr: "জমা দেওয়া গেল না। একটু পরে আবার চেষ্টা করুন।", rWait: "নিচের নিরাপত্তা যাচাই সম্পন্ন করুন।", rSending: "পাঠানো হচ্ছে...", rImgFail: "ছবি ছোট করা যায়নি, অন্য ছবি দিন।", rRate: "আজকের সীমা শেষ, কাল আবার চেষ্টা করুন।",
+  brH: "ক্যাটাগরি অনুযায়ী ডাটা", brS: "একটি ক্যাটাগরি বেছে সব তালিকা দেখুন ও ভেতরে খুঁজুন। ব্যক্তিগত তথ্য সুরক্ষায় নাম্বার ও ইমেইল আংশিক লুকানো থাকে।", brMore: "আরও দেখুন", brItems: "টি", brNone: "এই ক্যাটাগরিতে এখনো কিছু নেই।", brQ: "এই ক্যাটাগরিতে খুঁজুন"
+});
+Object.assign(T.en, {
+  rAuto: "Automatic (detected)", rImg: "Evidence image (optional, shrunk to under 100 KB automatically)", rWa: "Your WhatsApp number (optional, never published)",
+  rSent: "Thank you! Report received. It will be added after review.", rErr: "Could not submit. Please try again shortly.", rWait: "Please complete the security check below.", rSending: "Sending...", rImgFail: "Could not shrink this image, please choose another.", rRate: "Daily limit reached, please try again tomorrow.",
+  brH: "Browse data by category", brS: "Pick a category to see the full list and search inside it. Phone numbers and emails are partly hidden for privacy.", brMore: "Show more", brItems: " items", brNone: "Nothing in this category yet.", brQ: "Search in this category"
+});
+
+/** Same rules as the Worker: decide what kind of thing the person typed. */
+function detectType(raw) {
+  const s = raw.trim(), low = s.toLowerCase();
+  if (/^mailto:/.test(low) || /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(s)) return "email";
+  if (/^\+?\d[\d\s-]{2,}$/.test(s)) return "phone"; // also short codes such as 999 or 16247
+  if (/play\.google\.com\/store\/apps\/details/.test(low)) return "app";
+  const bare = low.replace(/^https?:\/\//, "").replace(/^www\./, "");
+  const host = bare.split("/")[0];
+  if (/^(m\.|web\.)?(facebook|fb)\.com$/.test(host)) return "page";
+  if (/^(instagram|tiktok|x|twitter|youtube|linkedin|threads)\.com$|^t\.me$/.test(host)) return "profile";
+  if (/^https?:\/\//.test(low) || /^[\w-]+(\.[\w-]+)+(\/|$)/.test(low)) return "url";
+  return "page";
+}
+
+/** Shrink any image to at most maxBytes (JPEG) in the browser. Returns null if impossible. */
+async function compressImage(file, maxBytes = 100 * 1024) {
+  const bmp = await createImageBitmap(file);
+  let scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  for (let round = 0; round < 8; round++) {
+    const w = Math.max(1, Math.round(bmp.width * scale)), h = Math.max(1, Math.round(bmp.height * scale));
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(bmp, 0, 0, w, h);
+    for (const q of [0.8, 0.65, 0.5, 0.4, 0.3]) {
+      const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", q));
+      if (blob && blob.size <= maxBytes) return blob;
+    }
+    scale *= 0.75;
+  }
+  return null;
+}
+let imgBlob = null, tsToken = "";
+$("rImage").addEventListener("change", async (e) => {
+  const f = /** @type {HTMLInputElement} */ (e.target).files[0];
+  imgBlob = null; $("rImgInfo").textContent = "";
+  if (!f) return;
+  try {
+    const b = await compressImage(f);
+    if (!b) throw new Error("too big");
+    imgBlob = b; $("rImgInfo").textContent = `${Math.round(f.size / 1024)} KB → ${Math.round(b.size / 1024)} KB`;
+  } catch (err) { $("rImgInfo").textContent = T[lang].rImgFail; /** @type {HTMLInputElement} */ (e.target).value = ""; }
+});
+function initTurnstile() {
+  if (!CONFIG.TURNSTILE_SITE_KEY) return;
+  const s = document.createElement("script");
+  s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true;
+  s.onload = () => window.turnstile.render("#tsBox", { sitekey: CONFIG.TURNSTILE_SITE_KEY, callback: (tok) => { tsToken = tok; }, "expired-callback": () => { tsToken = ""; } });
+  document.head.appendChild(s);
+}
+
+/** Send the report to the Worker (or copy it when no Worker is configured yet). */
+async function onReport(e) {
+  e.preventDefault();
+  const t = T[lang], toast = $("toast");
+  const rawVal = /** @type {HTMLInputElement} */ ($("rValue")).value.trim();
+  if (!rawVal) return;
+  const sel = /** @type {HTMLSelectElement} */ ($("rType")).value;
+  const type = sel === "auto" ? detectType(rawVal) : sel;
+  if (!CONFIG.REPORT_ENDPOINT) { /** @type {HTMLSelectElement} */ ($("rType")).value = type; return onReportLocal(e); }
+  if (CONFIG.TURNSTILE_SITE_KEY && !tsToken) { toast.style.color = "var(--warn)"; toast.textContent = t.rWait; return; }
+  const fd = new FormData();
+  fd.append("type", type); fd.append("value", rawVal);
+  fd.append("cat", /** @type {HTMLSelectElement} */ ($("rCat")).value);
+  fd.append("desc", /** @type {HTMLTextAreaElement} */ ($("rText")).value.trim().slice(0, 500));
+  fd.append("evidence", /** @type {HTMLInputElement} */ ($("rEvidence")).value.trim());
+  fd.append("whatsapp", /** @type {HTMLInputElement} */ ($("rWhatsapp")).value.trim());
+  fd.append("token", tsToken);
+  if (imgBlob) fd.append("image", imgBlob, "evidence.jpg");
+  toast.style.color = "var(--muted)"; toast.textContent = t.rSending;
+  try {
+    const res = await fetch(CONFIG.REPORT_ENDPOINT.replace(/\/$/, "") + "/report", { method: "POST", body: fd });
+    if (res.status === 429) throw new Error("rate");
+    if (!res.ok) throw new Error("http " + res.status);
+    toast.style.color = "var(--safe)"; toast.textContent = t.rSent;
+    /** @type {HTMLFormElement} */ ($("reportForm")).reset(); imgBlob = null; $("rImgInfo").textContent = "";
+    if (window.turnstile) window.turnstile.reset();
+    tsToken = "";
+  } catch (err) {
+    toast.style.color = "var(--bad)"; toast.textContent = err.message === "rate" ? t.rRate : t.rErr;
+  }
+}
+
+/* Category browser: list every entry of a category, search inside it */
+const bro = { type: "", all: [], view: [], shown: 0 };
+const PAGE = 50;
+let metaCounts = {};
+function renderBrTabs() {
+  const t = T[lang];
+  $("brTabs").innerHTML = TYPES.map((k) => `<button class="tab" type="button" data-br="${k}" aria-pressed="${k === bro.type}">${t.type[k]}${metaCounts[k] !== undefined ? " (" + num(metaCounts[k]) + ")" : ""}</button>`).join("");
+  /** @type {HTMLInputElement} */ ($("brQ")).placeholder = t.brQ;
+  if (bro.type) { $("brList").innerHTML = ""; bro.shown = 0; moreBrowse(); }
+}
+async function openBrowse(type) {
+  bro.type = type; $("brPanel").hidden = false;
+  $("brList").innerHTML = '<li class="skel"></li>';
+  bro.all = await getJson(`data/${type}/list.json`, []);
+  /** @type {HTMLInputElement} */ ($("brQ")).value = "";
+  filterBrowse(); renderBrTabs();
+}
+function filterBrowse() {
+  const q = /** @type {HTMLInputElement} */ ($("brQ")).value.trim().toLowerCase();
+  bro.view = q ? bro.all.filter((x) => x[0].toLowerCase().includes(q)) : bro.all;
+  bro.shown = 0; $("brList").innerHTML = ""; moreBrowse();
+}
+function moreBrowse() {
+  const t = T[lang], masked = bro.type === "phone" || bro.type === "email";
+  const slice = bro.view.slice(bro.shown, bro.shown + PAGE);
+  $("brList").insertAdjacentHTML("beforeend", slice.map((x) => {
+    const high = x[1] >= 3;
+    return `<li><button type="button" class="bitem" ${masked ? "disabled" : `data-bv="${encodeURIComponent(x[0])}"`}><span>${esc(x[0])}</span><span class="pl ${high ? "bad" : "warn"}">${high ? t.high : t.low}</span></button></li>`;
+  }).join(""));
+  bro.shown += slice.length;
+  $("brCount").textContent = bro.view.length ? `${num(bro.view.length)}${t.brItems}` : t.brNone;
+  $("brMore").hidden = bro.shown >= bro.view.length;
+}
+document.addEventListener("click", (e) => {
+  const el = /** @type {HTMLElement} */ (e.target).closest("[data-br],[data-bv]");
+  if (!el) return;
+  if (el.hasAttribute("data-br")) { openBrowse(el.getAttribute("data-br")); return; }
+  setType(bro.type);
+  /** @type {HTMLInputElement} */ ($("q")).value = decodeURIComponent(el.getAttribute("data-bv"));
+  /** @type {HTMLFormElement} */ ($("searchForm")).requestSubmit();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+$("brQ").addEventListener("input", filterBrowse);
+$("brClr").addEventListener("click", () => { /** @type {HTMLInputElement} */ ($("brQ")).value = ""; filterBrowse(); });
+$("brMore").addEventListener("click", moreBrowse);
+/* ================= Trust features: official list, look-alike names, world statistics, weekly summary ================= */
+Object.assign(T.bn, {
+  offH: "অফিসিয়াল", src: "সূত্র", todoH: "এখন কী করবেন",
+  todo1: "লিংকে ঢুকবেন না এবং কোনো তথ্য (পাসওয়ার্ড, OTP, PIN) দেবেন না।",
+  todo2: "টাকা পাঠিয়ে থাকলে এখনই ব্যাংক বা bKash 16247 / Nagad 16167-এ জানান। জরুরি হলে ৯৯৯।",
+  todo3: "স্ক্রিনশট, নম্বর ও লেনদেনের আইডি সংরক্ষণ করুন।",
+  todo4: "নিচের ফর্মে রিপোর্ট করে অন্যদের সতর্ক করুন।",
+  wH: "বিশ্বের প্রতারণার পরিসংখ্যান", wS: "কোন দেশে প্রতারণায় কত ক্ষতি ও অভিযোগ হচ্ছে, সরকারি ও আন্তর্জাতিক সূত্রসহ, দেশের নাম অনুযায়ী সাজানো।", wQ: "দেশ বা বিষয় লিখে খুঁজুন", wNone: "কিছু পাওয়া যায়নি।", wSrc: "সূত্র",
+  wkH: "এই সপ্তাহের স্ক্যাম", wkWait: "ডাটা জমা হচ্ছে। সপ্তাহের হিসাব এক সপ্তাহ পর থেকে এখানে দেখাবে।", wkNew: "এই সপ্তাহে নতুন যোগ হয়েছে", wkBrand: "যেসব নামে ভুয়া ঠিকানা বেশি", wkType: "ধরন অনুযায়ী", wkCat: "প্রতারণার ধরন অনুযায়ী", wkNone: "এই সপ্তাহে নতুন কিছু যোগ হয়নি।",
+  gsbT: "Google Safe Browsing সতর্ক করেছে (সম্ভাব্য ঝুঁকি)", gsbA: "Advisory provided by Google", ageNew: "ডোমেইন মাত্র {d} দিন আগে নিবন্ধিত", ageOld: "ডোমেইন নিবন্ধিত: {c}"
+});
+Object.assign(T.en, {
+  offH: "Official", src: "Source", todoH: "What to do now",
+  todo1: "Do not open the link and do not give any details (password, OTP, PIN).",
+  todo2: "If you already sent money, tell your bank or bKash 16247 / Nagad 16167 right now. For emergencies call 999.",
+  todo3: "Save screenshots, numbers and transaction IDs.",
+  todo4: "Report it in the form below to warn others.",
+  wH: "Scam statistics around the world", wS: "How much is lost and reported in each country, with government and international sources, listed by country name.", wQ: "Search by country or topic", wNone: "Nothing found.", wSrc: "Source",
+  wkH: "This week's scams", wkWait: "Data is still being collected. The weekly summary will appear here after one week.", wkNew: "Added this week", wkBrand: "Most impersonated names", wkType: "By type", wkCat: "By scam category", wkNone: "Nothing new was added this week.",
+  gsbT: "Google Safe Browsing warns about this site (possible risk)", gsbA: "Advisory provided by Google", ageNew: "Domain was registered only {d} days ago", ageOld: "Domain registered: {c}"
+});
+
+/** Only http(s) links are ever shown as links. */
+function safeUrl(u) { return typeof u === "string" && /^https?:\/\//i.test(u) ? u.replace(/"/g, "%22").replace(/</g, "%3C") : ""; }
+
+/* Official list (real domains and numbers) and look-alike detection */
+let OFFICIAL = [];
+getJson("data/official.json", []).then((a) => { OFFICIAL = Array.isArray(a) ? a : []; });
+function officialMatch(type, v) {
+  const host = v.split("/")[0];
+  return OFFICIAL.find((o) => o.t === type && (type === "url" ? host === o.v || host.endsWith("." + o.v) : v === o.v)) || null;
+}
+function lev(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+/** Warns when a website name imitates a watched official brand (bKash, Nagad ...). */
+function lookalike(type, v) {
+  if (type !== "url") return [];
+  const host = v.split("/")[0], out = [];
+  const tokens = host.split(/[.\-]/).filter((x) => x.length >= 4);
+  for (const o of OFFICIAL) {
+    if (o.t !== "url" || !o.k) continue;
+    const brand = o.v.split(".")[0];
+    if (brand.length < 4) continue;
+    let level = "";
+    for (const tk of tokens) {
+      if (tk === brand) { level = "bad"; break; }
+      if (tk.length >= brand.length && lev(tk, brand) <= (brand.length >= 7 ? 2 : 1)) level = "warn";
+    }
+    if (level) out.push(sg(level, `"${o.n}" এর নকল ঠিকানা মনে হচ্ছে (অফিসিয়াল: ${o.v})`, `Looks like a fake of "${o.n}" (official: ${o.v})`));
+  }
+  return out.slice(0, 2);
+}
+
+/** Optional extra check through the Worker: domain age and Google Safe Browsing (needs REPORT_ENDPOINT). */
+async function remoteCheck(host, box) {
+  if (!CONFIG.REPORT_ENDPOINT) return;
+  try {
+    const res = await fetch(`${CONFIG.REPORT_ENDPOINT.replace(/\/$/, "")}/check?host=${encodeURIComponent(host)}`);
+    if (!res.ok) return;
+    const d = await res.json(), t = T[lang], ul = box.querySelector(".sig");
+    if (!ul) return;
+    const li = (cls, txt) => ul.insertAdjacentHTML("beforeend", `<li class="${cls}">${esc(txt)}</li>`);
+    if (d.age_days !== null && d.age_days !== undefined) {
+      if (d.age_days < 30) li(d.age_days < 7 ? "bad" : "warn", t.ageNew.replace("{d}", String(d.age_days)));
+      else li("ok", t.ageOld.replace("{c}", d.created));
+    }
+    if (d.gsb === true) {
+      li("bad", t.gsbT);
+      ul.insertAdjacentHTML("afterend", `<p class="meta"><a href="https://developers.google.com/safe-browsing/v4/advisory" target="_blank" rel="noopener noreferrer">${t.gsbA}</a></p>`);
+    }
+  } catch (err) { /* this extra check is optional */ }
+}
+
+/* World statistics (data/world.json) and the weekly summary (data/week.json) */
+let worldData = null, weekData = null;
+function renderWorld() {
+  const t = T[lang], box = $("wList");
+  /** @type {HTMLInputElement} */ ($("wQ")).placeholder = t.wQ;
+  if (!worldData || !Array.isArray(worldData.rows)) { box.innerHTML = `<li class="meta">${t.wNone}</li>`; $("wNote").textContent = ""; return; }
+  const q = /** @type {HTMLInputElement} */ ($("wQ")).value.trim().toLowerCase();
+  const rows = worldData.rows.filter((r) => !q || [r.c.bn, r.c.en, r.m.bn, r.m.en, r.v, r.s].join(" ").toLowerCase().includes(q));
+  box.innerHTML = rows.length ? rows.map((r) => `<li class="witem"><b>${esc(r.c[lang] || r.c.en)}</b> <span class="meta">${esc(String(r.y))}</span><div>${esc(r.m[lang] || r.m.en)}</div><div class="wval">${esc(r.v)}</div><a href="${safeUrl(r.u)}" target="_blank" rel="noopener noreferrer">${t.wSrc}: ${esc(r.s)}</a></li>`).join("") : `<li class="meta">${t.wNone}</li>`;
+  $("wNote").textContent = (worldData.note && (worldData.note[lang] || worldData.note.en)) || "";
+}
+function renderWeek() {
+  const t = T[lang], box = $("weekBox"), w = weekData;
+  if (!w) { box.innerHTML = ""; return; }
+  if (!w.ready) { box.innerHTML = `<p class="meta">${t.wkWait}</p>`; return; }
+  if (!w.new_total) { box.innerHTML = `<p class="meta">${t.wkNone}</p>`; return; }
+  const list = (obj, label) => Object.entries(obj || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<li>${esc(label(k))}: <b>${num(n)}</b></li>`).join("");
+  box.innerHTML = `<div class="stats"><div><b>${num(w.new_total)}</b><span>${t.wkNew}</span></div></div>
+    <div class="grid"><div class="card"><b>${t.wkType}</b><ul class="plain">${list(w.by_type, (k) => t.type[k] || k)}</ul></div>
+    <div class="card"><b>${t.wkCat}</b><ul class="plain">${list(w.by_cat, (k) => k)}</ul></div>
+    ${(w.brands || []).length ? `<div class="card"><b>${t.wkBrand}</b><ul class="plain">${w.brands.map(([n, c]) => `<li>${esc(n)}: <b>${num(c)}</b></li>`).join("")}</ul></div>` : ""}</div>`;
+}
+$("wQ").addEventListener("input", renderWorld);
+getJson("data/world.json", null).then((d) => { worldData = d; renderWorld(); });
+getJson("data/week.json", null).then((d) => { weekData = d; renderWeek(); });
+
+/* Information pages (shown from the footer) */
+const API_BASE_TEXT = () => CONFIG.REPORT_ENDPOINT || "YOUR-WORKER-URL";
+Object.assign(DOCS, {
+  method: { bn: ["স্কোর কীভাবে হিসাব হয়", "ফলাফল দুটি আলাদা জিনিস দিয়ে তৈরি। (१) ডাটাবেস: বিশ্বস্ত থ্রেট ডাটায় তালিকাভুক্ত কোনো ঠিকানা ৩টি রিপোর্টের সমান ওজন পায়, যাচাইকৃত হলেও ৩। সাধারণ ইউজারের একটি রিপোর্ট ১ (একই জিনিসে সর্বোচ্চ ২টি গণনা)। ওজন ৩ বা তার বেশি হলে \"উচ্চ ঝুঁকি\", কম হলে \"সতর্ক থাকুন\"। (२) কাঠামো অনুসারে আন্দাজ: স্পষ্ট সংকেত ৩০, সন্দেহজনক সংকেত ১৫ পয়েন্ট (সর্বোচ্চ ১০০)। ডাটাবেসে থাকলে স্কোর কমপক্ষে ৯০ (৩টি ওজন) বা ৫৫। (৩) অফিসিয়াল তালিকায় থাকলে স্কোর ০ ও সবুজ ব্যাজ। এই স্কোর ইঙ্গিতমূলক, আইনি সিদ্ধান্ত নয়। তথ্য সময়ের সাথে বদলায় এবং ভুল রিপোর্টের জন্য আপিলের সুযোগ আছে।"],
+    en: ["How the score works", "The result combines two things. (1) Database: a host listed in trusted threat data counts as 3 reports, a verified entry counts as 3, and one ordinary user report counts as 1 (at most 2 are counted per item). Weight 3 or more shows \"High risk\", less shows \"Be careful\". (2) Structural estimate: 30 points for a clear signal, 15 for a suspicious one (maximum 100). If the database lists it, the score is at least 90 (weight 3) or 55. (3) Anything on the official list scores 0 and gets a green badge. The score is indicative, not a legal ruling. Data changes over time and wrongly reported items can be appealed."] },
+  sources: { bn: ["ডাটার উৎস", "আমাদের ডাটা আসে বিশ্বস্ত বিদেশি থ্রেট ফিড (OpenPhish, PhishTank, URLhaus by abuse.ch, Phishing.Database), জনপ্রিয় সাইটের Tranco তালিকা (ভুল সতর্কতা কমাতে), কমিউনিটি রিপোর্ট এবং অফিসিয়াল সতর্কবার্তা থেকে। পরিসংখ্যানের প্রতিটি সংখ্যার সূত্র সেখানেই লিংকসহ দেওয়া আছে। Google Safe Browsing থেকে সতর্কতা এলে তার পাশে \"Advisory provided by Google\" দেখানো হয়।"],
+    en: ["Data sources", "Our data comes from trusted threat feeds (OpenPhish, PhishTank, URLhaus by abuse.ch, Phishing.Database), the Tranco list of popular sites (to reduce false alarms), community reports and official warnings. Every statistic carries a link to its source. Warnings from Google Safe Browsing are labelled \"Advisory provided by Google\"."] },
+  api: { bn: ["API, টেলিগ্রাম বট ও এক্সটেনশন", () => `ফ্রি API: ${API_BASE_TEXT()}/api/check?value=লিংক-বা-নাম্বার (প্রতি আইপিতে দিনে ২০০বার)। উত্তরে level: official, high, caution, none। টেলিগ্রাম বটকে সন্দেহজনক লিংক বা নাম্বার পাঠালেই উত্তর পাবেন। ব্রাউজার এক্সটেনশন আইকনে চাপলেই বর্তমান পেজ যাচাই করে (শুধু তখনই ঠিকানা পাঠায়)। ফলাফল ইঙ্গিতমূলক।`],
+    en: ["API, Telegram bot and extension", () => `Free API: ${API_BASE_TEXT()}/api/check?value=LINK-OR-NUMBER (200 requests per IP per day). The answer has a level: official, high, caution, none. Send a suspicious link or number to the Telegram bot to get an answer. The browser extension checks the current page only when you click its icon. Results are indicative.`] },
+  privacy: { bn: ["গোপনীয়তা নীতি", "যাচাইয়ের জন্য রেজিস্ট্রেশন লাগে না। সার্চ, পূর্ব-পরীক্ষা ও মেসেজ বিশ্লেষণ আপনার ব্রাউজারেই হয়। শুধু দুটি অতিরিক্ত কাজ সার্ভারে যায়: (१) আপনি যদি ওয়েবসাইট সার্চ করেন ও সাইটে সার্ভার চালু থাকে, তখন শুধু ডোমেইনটি (পুরো লিংক নয়) ডোমেইনের বয়স ও নিরাপত্তা যাচাইয়ের জন্য আমাদের সার্ভার ও Google-এর কাছে যায়। (२) আপনি রিপোর্ট পাঠালে যা লিখবেন, ছবি ও (দিলে) WhatsApp নম্বর আমাদের সার্ভারে থাকে। ছবি ও WhatsApp নম্বর কখনো সাইটে প্রকাশ হয় না এবং ৭ দিন পর মুছে যায়। সাম্প্রতিক সার্চ শুধু আপনার ডিভাইসে থাকে, \"মুছুন\" চাপলে মুছে যায়। পাসওয়ার্ড, OTP, কার্ড নম্বর বা অন্যের ব্যক্তিগত তথ্য লিখবেন না। প্রকাশের সময় ফোন ও ইমেইলের ব্যক্তিগত অংশ আংশিক লুকানো হবে।"],
+    en: ["Privacy Policy", "No registration is needed to check. Search, pre-checks and message analysis run in your browser. Only two extra things reach a server: (1) if you search a website and the server option is on, only the domain (not the full link) is sent to our server and to Google for domain-age and safety checks; (2) what you type into a report, plus the image and (if given) your WhatsApp number. Images and WhatsApp numbers are never published and are deleted after 7 days. Recent searches stay on your device and are erased when you press Clear. Never include passwords, OTPs, card numbers or other people's private details. When published, the private parts of phone numbers and emails are partly masked."] }
+});
+
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+initTurnstile();
+apply();
+renderBrTabs();
+</script>
+</body>
+</html>

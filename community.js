@@ -106,7 +106,8 @@
     if (!window.turnstile || !window.turnstile.render) { setTimeout(captcha, 400); return; }
     window.turnstile.render("#pCaptcha", { sitekey: CONFIG.TURNSTILE_SITE_KEY, callback: (t) => { token = t; }, "expired-callback": () => { token = ""; } });
   }
-  captcha();
+  if (base) captcha();
+  else { $p("pForm").hidden = true; }
 
   VIEWS.posts = ["posts"];
   ICONS.posts = "💬";

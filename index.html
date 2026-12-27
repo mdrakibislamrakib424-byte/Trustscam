@@ -134,7 +134,7 @@ dialog h2{margin-top:0}dialog p{color:var(--muted)}
 .witem{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:list-item}
 .wval{font-size:22px;font-weight:700;color:var(--cyan-d)}.plain{list-style:none;margin:6px 0 0;padding:0}
 [hidden]{display:none!important}
-body.listing #bdnews,body.listing .hero,body.listing #world,body.listing #week,body.listing #browse h2,body.listing #browse h2+p{display:none}
+body.listing #bdnews,body.listing #trend,body.listing .hero,body.listing #world,body.listing #week,body.listing #browse h2,body.listing #browse h2+p{display:none}
 .wmore{margin:8px 0}.wmore summary{cursor:pointer;font-weight:600}.wmore p{margin:6px 0}
 .views{position:sticky;top:0;z-index:30;display:flex;gap:6px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;justify-content:center}
 .vtab{flex:0 0 auto;font:inherit;font-size:15px;font-weight:600;padding:8px 18px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);cursor:pointer;white-space:nowrap}
@@ -174,6 +174,24 @@ body[data-view="settings"] .hero>:not(.top){display:none}
 .post{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:14px;background:var(--surface);overflow-wrap:anywhere}.post img{width:100%;max-height:320px;object-fit:contain;border-radius:10px}
 .votes{display:flex;gap:10px}.votes button{flex:1;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink)}.votes button[aria-pressed="true"]{border:2px solid var(--ink)}
 .post .flag{border:0;background:none;color:var(--muted);font-size:12px;margin-top:6px}
+/* one-place layout and polish */
+body:not([data-view="check"]) .hero{display:none}
+.top button{display:none}
+body{background:var(--bg)}
+section{padding-top:22px;padding-bottom:10px;border:0}
+h2{font-size:1.45rem;letter-spacing:-.01em;margin-bottom:6px}
+#settings h3{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:22px 0 10px}
+#settings footer{margin:0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);width:auto}
+.navrow{display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:8px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.navrow span{flex:1}.navrow button{font:inherit;min-width:40px;height:36px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink)}
+.navrow input{width:20px;height:20px;accent-color:var(--cyan-d)}
+.views{box-shadow:0 -6px 24px rgba(2,12,27,.08)}
+.views .vtab i{display:flex;padding:3px 14px}.views .vtab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pform,.post{box-shadow:0 6px 24px rgba(2,12,27,.07)}
+.pform{border:1px solid var(--line);border-radius:20px;padding:14px;background:var(--surface)}
+.pform button[type=submit]{background:var(--cyan);border-color:var(--cyan);color:#07182B;font-weight:700}
+.pform input[type=file]::file-selector-button{font:inherit;border:0;border-radius:8px;padding:8px 12px;margin-right:10px;background:var(--cyan);color:#07182B}
+.pform label{display:grid;gap:6px;font-weight:600}
 </style>
 </head>
 <body>
@@ -210,7 +228,7 @@ body[data-view="settings"] .hero>:not(.top){display:none}
 
 <div class="wrap">
 <main id="main">
-  <section id="checkers">
+  <section id="checkers" hidden>
     <h2 data-i="chH"></h2><p class="sub" data-i="chS"></p>
     <div class="grid" id="chGrid"></div>
   </section>
@@ -315,13 +333,16 @@ body[data-view="settings"] .hero>:not(.top){display:none}
     <h3 data-i="sMode"></h3><div class="opts" id="sModes"></div>
     <h3 data-i="sColor"></h3><div class="opts" id="sColors"></div>
     <h3 data-i="sMore"></h3><div class="opts"><button type="button" data-do="lang">বাংলা / English</button><button type="button" data-do="font">A+</button><button type="button" id="installBtn"></button></div>
-  </section>
-</main>
-<footer>
+    <h3 data-i="sNav"></h3><div id="navList"></div>
+    <h3 data-i="sInfo"></h3>
+    <footer>
   <nav class="flinks" id="flinks" aria-label="Legal"></nav>
   <p data-i="foot"></p>
   <p class="meta" id="dataDate"></p>
 </footer>
+  </section>
+</main>
+
 </div>
 
 <dialog id="doc"><div id="docBody"></div><button class="btn alt" id="docClose" type="button" data-i="close" style="margin-top:14px"></button></dialog>
@@ -1115,7 +1136,7 @@ Object.assign(T.en, { v_settings: "Settings", sH: "Settings", sMode: "Mode", sCo
 Object.assign(T.bn, { v_check: "যাচাই", v_data: "ডাটা", v_report: "রিপোর্ট", v_tools: "টুলস ও গাইড", brBack: "← সব ক্যাটাগরি", inst: "ইনস্টল", instHelp: "ব্রাউজারের মেনু (⋮) খুলে “Install app” বা “Add to Home screen” চাপুন। আগে ইনস্টল করা থাকলে হোম স্ক্রিন থেকে খুলুন।", wMore: "সূত্রের সারাংশ", wRead: "পড়া হয়েছে" });
 Object.assign(T.en, { v_check: "Check", v_data: "Data", v_report: "Report", v_tools: "Tools & guides", brBack: "← All categories", inst: "Install", instHelp: "Open the browser menu (⋮) and choose “Install app” or “Add to Home screen”. If it is already installed, open it from your home screen.", wMore: "Source summary", wRead: "Read on" });
 let metaLoaded = false;
-const VIEWS = { check: ["checkers", "how", "fair"], data: ["browse", "world", "week"], report: ["report", "appeal"], tools: ["batch", "tools", "learn", "help"], settings: ["settings"] };
+const VIEWS = { check: ["how", "fair"], data: ["browse", "trend", "week", "world"], report: ["report", "appeal"], tools: ["batch", "tools", "learn", "help"], settings: ["settings"] };
 VIEWS.data.push("bdnews");
 const VIEW_OF = {};
 Object.entries(VIEWS).forEach(([v, ids]) => ids.forEach((id) => { VIEW_OF[id] = v; }));
@@ -1152,7 +1173,7 @@ function renderSettings() {
   $("installBtn").textContent = isInstalled() ? t.instDone : "📲 " + t.inst;
 }
 document.addEventListener("click", (e) => {
-  const el = /** @type {HTMLElement} */ (e.target).closest("#settings button");
+  const el = /** @type {HTMLElement} */ (e.target).closest("#settings .opts button");
   if (!el) return;
   if (el.id === "installBtn") installApp();
   else if (el.dataset.mode) { prefs.mode = el.dataset.mode; applyTheme(); }
@@ -1219,5 +1240,6 @@ renderBrTabs();
 route();
 </script>
 <script src="community.js"></script>
+<script src="ui.js"></script>
 </body>
 </html>

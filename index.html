@@ -156,6 +156,20 @@ footer{margin-top:60px;padding:26px 0 34px;border-top:1px solid var(--line);colo
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .views{justify-content:safe center}
 @media (max-width:460px){.views{gap:4px;padding:8px 6px}.views .vtab{font-size:13px;padding:8px 9px}}
+.views{position:fixed;top:auto;bottom:0;left:0;right:0;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));border-bottom:0;border-top:1px solid var(--line);overflow:visible}
+.views .vtab,.views .vtab[aria-pressed="true"],:root[data-theme="dark"] .vtab[aria-pressed="true"]{flex:1;max-width:130px;border:0;background:none;color:var(--muted);font-size:12px;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.views .vtab i{font-style:normal;font-size:19px;padding:1px 14px;border-radius:999px}
+.views .vtab[aria-pressed="true"],:root[data-theme="dark"] .vtab[aria-pressed="true"]{color:var(--ink)}
+.views .vtab[aria-pressed="true"] i{background:color-mix(in srgb,var(--cyan) 30%,transparent)}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.opts button{font:inherit;padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer}
+.opts button[aria-pressed="true"]{border:2px solid var(--ink)}
+.opts .dot{width:44px;height:44px;padding:0;border-radius:50%;color:#07182B;font-weight:700}
+.report .agree{display:flex;gap:8px;align-items:flex-start}.report .agree input{width:auto}
+body[data-view="settings"] .hero{padding:0}
+body[data-view="settings"] main>:not(#settings){display:none}
+body[data-view="settings"] .hero>:not(.top){display:none}
 </style>
 </head>
 <body>
@@ -274,6 +288,7 @@ footer{margin-top:60px;padding:26px 0 34px;border-top:1px solid var(--line);colo
       <label><span data-i="rImg"></span><input id="rImage" type="file" accept="image/*"></label>
       <p class="meta" id="rImgInfo"></p>
       <label><span data-i="rWa"></span><input id="rWhatsapp" type="tel" inputmode="tel" placeholder="01XXXXXXXXX"></label>
+      <label class="agree"><input id="rAgree" type="checkbox" required> <span data-i="rAgree"></span></label>
       <div id="tsBox"></div>
       <button class="btn" type="submit" data-i="rBtn"></button>
       <div id="toast" role="status"></div>
@@ -289,6 +304,12 @@ footer{margin-top:60px;padding:26px 0 34px;border-top:1px solid var(--line);colo
       <div id="aToast" role="status" style="color:var(--safe)"></div>
     </form>
   </section>
+<section id="settings">
+    <h2 data-i="sH"></h2>
+    <h3 data-i="sMode"></h3><div class="opts" id="sModes"></div>
+    <h3 data-i="sColor"></h3><div class="opts" id="sColors"></div>
+    <h3 data-i="sMore"></h3><div class="opts"><button type="button" data-do="lang">বাংলা / English</button><button type="button" data-do="font">A+</button><button type="button" id="installBtn"></button></div>
+  </section>
 </main>
 <footer>
   <nav class="flinks" id="flinks" aria-label="Legal"></nav>
@@ -298,6 +319,7 @@ footer{margin-top:60px;padding:26px 0 34px;border-top:1px solid var(--line);colo
 </div>
 
 <dialog id="doc"><div id="docBody"></div><button class="btn alt" id="docClose" type="button" data-i="close" style="margin-top:14px"></button></dialog>
+<script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 "use strict";
@@ -462,7 +484,8 @@ $("langBtn").addEventListener("click", () => { lang = lang === "bn" ? "en" : "bn
 $("themeBtn").addEventListener("click", () => {
   const r = document.documentElement;
   const dark = r.getAttribute("data-theme") === "dark";
-  r.setAttribute("data-theme", dark ? "light" : "dark");
+  prefs.mode = dark ? "light" : "dark";
+  applyTheme();
 });
 $("searchForm").addEventListener("submit", onSearch);
 $("demoBtn").addEventListener("click", onDemo);
@@ -647,8 +670,8 @@ const DOCS = {
     en: ["Terms of Use", "The service is for information only and used at your own risk. False reports, harassment, doxxing and unlawful use are prohibited. Reports may be added or removed after review. We do not guarantee accuracy or availability."] },
   disclaimer: { bn: ["দায় অস্বীকার", "ফলাফল ইঙ্গিতমূলক, এটি আইনি সিদ্ধান্ত বা চূড়ান্ত প্রমাণ নয়। \"কোনো রিপোর্ট নেই\" মানে নিরাপদ নয়। ফলাফল কমিউনিটি রিপোর্ট ও নিয়মভিত্তিক সংকেতের উপর নির্ভর করে এবং সময়ের সাথে বদলায়। আর্থিক লেনদেনের আগে নিজে যাচাই করুন।"],
     en: ["Disclaimer", "Results are indicative, not a legal ruling or final proof. \"No reports\" does not mean safe. Results rely on community reports and rule-based signals and change over time. Verify yourself before any financial transaction."] },
-  contact: { bn: ["যোগাযোগ", "অভিযোগ, সংশোধন বা সহযোগিতার জন্য ইমেইল করুন: contact@your-domain.example (আসল ঠিকানা চালুর সময় বসবে)।"],
-    en: ["Contact", "For complaints, corrections or partnerships, email: contact@your-domain.example (the real address is set at launch)."] }
+  contact: { bn: ["যোগাযোগ", `অভিযোগ, সংশোধন বা সহযোগিতার জন্য ইমেইল করুন: ${window.TS_CONFIG?.CONTACT_EMAIL || "(শীঘ্রই যোগ হবে)"}`],
+    en: ["Contact", `For complaints, corrections or partnerships, email: ${window.TS_CONFIG?.CONTACT_EMAIL || "(coming soon)"}`] }
 };
 function openDlg() { /** @type {HTMLDialogElement} */ ($("doc")).showModal(); }
 $("docClose").addEventListener("click", () => /** @type {HTMLDialogElement} */ ($("doc")).close());
@@ -805,7 +828,8 @@ if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: re
 }
 /* ================= Report intake (Cloudflare Worker) and category browser ================= */
 // Fill these two after the Cloudflare setup. While REPORT_ENDPOINT is empty, the form only copies the report.
-const CONFIG = { REPORT_ENDPOINT: "", TURNSTILE_SITE_KEY: "" };
+const CFG = window.TS_CONFIG || {};
+const CONFIG = { REPORT_ENDPOINT: CFG.WORKER_URL || "", TURNSTILE_SITE_KEY: CFG.TURNSTILE_SITE_KEY || "" };
 const CAT_CODES = ["shop", "phish", "loan", "pay", "other"];
 Object.assign(T.bn, {
   rAuto: "স্বয়ংক্রিয় (নিজে বেছে নেবে)", rImg: "প্রমাণের ছবি (ঐচ্ছিক, নিজে থেকে ১০০ KB-তে ছোট হবে)", rWa: "আপনার WhatsApp নম্বর (ঐচ্ছিক, প্রকাশ হবে না)",
@@ -877,6 +901,12 @@ async function onReport(e) {
   const type = sel === "auto" ? detectType(rawVal) : sel;
   if (!CONFIG.REPORT_ENDPOINT) { /** @type {HTMLSelectElement} */ ($("rType")).value = type; return onReportLocal(e); }
   if (CONFIG.TURNSTILE_SITE_KEY && !tsToken) { toast.style.color = "var(--warn)"; toast.textContent = t.rWait; return; }
+  const desc = /** @type {HTMLTextAreaElement} */ ($("rText")).value.trim();
+  const bad = type === "phone" && !/^(\+?880|0)1[3-9]\d{8}$|^\d{3,6}$/.test(rawVal.replace(/[\s-]/g, "")) ? t.rBadPhone : desc.length < 15 ? t.rShort : "";
+  if (bad) { toast.style.color = "var(--warn)"; toast.textContent = bad; return; }
+  const btn = /** @type {HTMLButtonElement} */ (document.querySelector("#reportForm button[type=submit]"));
+  if (btn.disabled) return;
+  btn.disabled = true;
   const fd = new FormData();
   fd.append("type", type); fd.append("value", rawVal);
   fd.append("cat", /** @type {HTMLSelectElement} */ ($("rCat")).value);
@@ -890,12 +920,16 @@ async function onReport(e) {
     const res = await fetch(CONFIG.REPORT_ENDPOINT.replace(/\/$/, "") + "/report", { method: "POST", body: fd });
     if (res.status === 429) throw new Error("rate");
     if (!res.ok) throw new Error("http " + res.status);
-    toast.style.color = "var(--safe)"; toast.textContent = t.rSent;
+    toast.style.color = "var(--safe)"; toast.textContent = `${t.rSent} ID: ${String((await res.json()).id).slice(0, 8)}`;
     /** @type {HTMLFormElement} */ ($("reportForm")).reset(); imgBlob = null; $("rImgInfo").textContent = "";
     if (window.turnstile) window.turnstile.reset();
     tsToken = "";
   } catch (err) {
     toast.style.color = "var(--bad)"; toast.textContent = err.message === "rate" ? t.rRate : t.rErr;
+    if (window.turnstile) window.turnstile.reset();
+    tsToken = "";
+  } finally {
+    btn.disabled = false;
   }
 }
 
@@ -1070,10 +1104,12 @@ Object.assign(DOCS, {
 
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ================= Pages (tabs): Check / Data / Report / Tools ================= */
-Object.assign(T.bn, { v_check: "যাচাই", v_data: "ডাটা", v_report: "রিপোর্ট করুন", v_tools: "টুলস ও গাইড", brBack: "← সব ক্যাটাগরি", inst: "ইনস্টল", instHelp: "ব্রাউজারের মেনু (⋮) খুলে “Install app” বা “Add to Home screen” চাপুন। আগে ইনস্টল করা থাকলে হোম স্ক্রিন থেকে খুলুন।", wMore: "সূত্রের সারাংশ", wRead: "পড়া হয়েছে" });
+Object.assign(T.bn, { v_settings: "সেটিংস", sH: "সেটিংস", sMode: "মোড", sColor: "রং", sMore: "অন্যান্য", m_light: "☀️ লাইট", m_dark: "🌙 ডার্ক", m_auto: "অটো", instDone: "✓ অ্যাপ ইনস্টল করা আছে", rAgree: "আমার দেওয়া তথ্য সত্য, এবং যাচাইয়ের পর প্রকাশ হতে পারে।", rShort: "কী ঘটেছিল অন্তত ১৫ অক্ষরে লিখুন।", rBadPhone: "সঠিক ফোন নাম্বার দিন (01XXXXXXXXX)।" });
+Object.assign(T.en, { v_settings: "Settings", sH: "Settings", sMode: "Mode", sColor: "Colour", sMore: "More", m_light: "☀️ Light", m_dark: "🌙 Dark", m_auto: "Auto", instDone: "✓ App is installed", rAgree: "My report is true and may be published after review.", rShort: "Describe what happened in at least 15 characters.", rBadPhone: "Enter a valid phone number (01XXXXXXXXX)." });
+Object.assign(T.bn, { v_check: "যাচাই", v_data: "ডাটা", v_report: "রিপোর্ট", v_tools: "টুলস ও গাইড", brBack: "← সব ক্যাটাগরি", inst: "ইনস্টল", instHelp: "ব্রাউজারের মেনু (⋮) খুলে “Install app” বা “Add to Home screen” চাপুন। আগে ইনস্টল করা থাকলে হোম স্ক্রিন থেকে খুলুন।", wMore: "সূত্রের সারাংশ", wRead: "পড়া হয়েছে" });
 Object.assign(T.en, { v_check: "Check", v_data: "Data", v_report: "Report", v_tools: "Tools & guides", brBack: "← All categories", inst: "Install", instHelp: "Open the browser menu (⋮) and choose “Install app” or “Add to Home screen”. If it is already installed, open it from your home screen.", wMore: "Source summary", wRead: "Read on" });
 let metaLoaded = false;
-const VIEWS = { check: ["checkers", "how", "fair"], data: ["browse", "world", "week"], report: ["report", "appeal"], tools: ["batch", "tools", "learn", "help"] };
+const VIEWS = { check: ["checkers", "how", "fair"], data: ["browse", "world", "week"], report: ["report", "appeal"], tools: ["batch", "tools", "learn", "help"], settings: ["settings"] };
 const VIEW_OF = {};
 Object.entries(VIEWS).forEach(([v, ids]) => ids.forEach((id) => { VIEW_OF[id] = v; }));
 let curView = "check";
@@ -1081,18 +1117,45 @@ let curView = "check";
 let installEvent = null;
 const isInstalled = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; });
-window.addEventListener("appinstalled", () => { installEvent = null; const b = $("installBtn"); if (b) b.remove(); });
-document.addEventListener("click", async (e) => {
-  if (!(/** @type {HTMLElement} */ (e.target)).closest("#installBtn")) return;
+window.addEventListener("appinstalled", () => { installEvent = null; renderSettings(); });
+async function installApp() {
   if (installEvent) { const ev = installEvent; installEvent = null; ev.prompt(); await ev.userChoice; return; }
   const t = T[lang];
-  $("docBody").innerHTML = `<h2>${t.inst}</h2><p>${t.instHelp}</p>`;
+  $("docBody").innerHTML = `<h2>${t.inst}</h2><p>${isInstalled() ? t.instDone : t.instHelp}</p>`;
   openDlg();
+}
+/* Theme: mode + accent colour, remembered on this device */
+const ICONS = { check: "🔍", data: "📊", report: "🚩", tools: "🧰", settings: "⚙️" };
+const ACCENTS = [["#22C7E0", "#0A7F96"], ["#34D399", "#047857"], ["#60A5FA", "#1D4ED8"], ["#C084FC", "#7E22CE"], ["#FB923C", "#C2410C"], ["#F472B6", "#BE185D"]];
+const prefs = { mode: "auto", accent: 0 };
+try { Object.assign(prefs, JSON.parse(localStorage.getItem("ts-theme") || "{}")); } catch (e) { /* use defaults */ }
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+function applyTheme() {
+  const r = document.documentElement, [light, deep] = ACCENTS[prefs.accent] || ACCENTS[0];
+  r.setAttribute("data-theme", prefs.mode === "auto" ? (darkQuery.matches ? "dark" : "light") : prefs.mode);
+  r.style.setProperty("--cyan", light); r.style.setProperty("--cyan-d", deep);
+  try { localStorage.setItem("ts-theme", JSON.stringify(prefs)); } catch (e) { /* not important */ }
+  renderSettings();
+}
+darkQuery.addEventListener("change", applyTheme);
+function renderSettings() {
+  const t = T[lang];
+  $("sModes").innerHTML = ["light", "dark", "auto"].map((m) => `<button type="button" data-mode="${m}" aria-pressed="${prefs.mode === m}">${t["m_" + m]}</button>`).join("");
+  $("sColors").innerHTML = ACCENTS.map((c, i) => `<button type="button" class="dot" data-accent="${i}" style="background:${c[0]}" aria-label="${t.sColor} ${i + 1}" aria-pressed="${prefs.accent === i}">${prefs.accent === i ? "✓" : ""}</button>`).join("");
+  $("installBtn").textContent = isInstalled() ? t.instDone : "📲 " + t.inst;
+}
+document.addEventListener("click", (e) => {
+  const el = /** @type {HTMLElement} */ (e.target).closest("#settings button");
+  if (!el) return;
+  if (el.id === "installBtn") installApp();
+  else if (el.dataset.mode) { prefs.mode = el.dataset.mode; applyTheme(); }
+  else if (el.dataset.accent) { prefs.accent = Number(el.dataset.accent); applyTheme(); }
+  else $(el.dataset.do + "Btn").click();
 });
 function renderViewTabs() {
   const t = T[lang];
-  $("viewTabs").innerHTML = Object.keys(VIEWS).map((k) => `<button type="button" class="vtab" data-vtab="${k}" aria-pressed="${k === curView}">${t["v_" + k]}</button>`).join("")
-    + (isInstalled() ? "" : `<button type="button" class="vtab" id="installBtn">${t.inst}</button>`);
+  $("viewTabs").innerHTML = Object.keys(VIEWS).map((k) => `<button type="button" class="vtab" data-vtab="${k}" aria-pressed="${k === curView}"><i aria-hidden="true">${ICONS[k]}</i>${t["v_" + k]}</button>`).join("");
+  renderSettings();
 }
 /** Show one page of the site (the others are hidden). The address gets #data, #report or #tools so it can be shared. */
 function showView(name, opts = {}) {
@@ -1139,6 +1202,7 @@ window.addEventListener("popstate", route);
 
 initTurnstile();
 apply();
+applyTheme();
 renderBrTabs();
 route();
 </script>

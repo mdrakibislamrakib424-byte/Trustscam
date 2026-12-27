@@ -2,9 +2,9 @@ name = "trustscan-reports"
 main = "worker.js"
 compatibility_date = "2026-01-01"
 
-[[r2_buckets]]
-binding = "REPORTS"
-bucket_name = "trustscan-reports"
+[[kv_namespaces]]
+binding = "DB"
+id = "PASTE_KV_ID_HERE"
 
 # Optional per-IP daily limits: create a KV namespace named RATE and uncomment.
 # [[kv_namespaces]]

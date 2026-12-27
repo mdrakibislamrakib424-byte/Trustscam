@@ -1,0 +1,40 @@
+<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>TRUSTSCAN Admin</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui,sans-serif;max-width:640px;margin:auto;padding:14px}input,textarea,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #8886;box-sizing:border-box}input,textarea{width:100%}button{margin:6px 6px 0 0;cursor:pointer}article{border:1px solid #8886;border-radius:12px;padding:12px;margin-top:12px;overflow-wrap:anywhere}img{max-width:100%;margin-top:8px}</style>
+<h1>Report যাচাই</h1>
+<input id="tok" type="password" placeholder="ADMIN_TOKEN" autocomplete="current-password"><button id="go">দেখাও</button>
+<p id="msg"></p><div id="list"></div>
+<script src="config.js"></script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const base = (window.TS_CONFIG.WORKER_URL || "").replace(/\/$/, "");
+async function api(path, body) {
+  const res = await fetch(base + path, { method: body ? "POST" : "GET", headers: { Authorization: "Bearer " + $("tok").value.trim(), ...(body ? { "Content-Type": "application/json" } : {}) }, body: body && JSON.stringify(body) });
+  if (!res.ok) throw new Error(res.status === 401 ? "Password ভুল" : "Server error " + res.status);
+  return res;
+}
+/* Report text comes from strangers: it is only ever set with textContent. */
+function el(tag, text, parent) { const n = document.createElement(tag); n.textContent = text || ""; parent.appendChild(n); return n; }
+function card(r) {
+  const a = el("article", "", $("list"));
+  el("b", r.t + ": " + r.v, a);
+  el("p", r.c + " | " + String(r.ts).slice(0, 10) + (r.wa ? " | WhatsApp: " + r.wa : ""), a);
+  const desc = el("textarea", "", a); desc.value = r.d || "";
+  if (/^https?:\/\//i.test(r.e || "")) el("p", "প্রমাণের লিংক (সাবধানে): " + r.e, a);
+  if (r.img) { const b = el("button", "ছবি দেখো", a); b.onclick = () => run(async () => { const img = el("img", "", a); img.src = URL.createObjectURL(await (await api("/admin/image/" + r.id)).blob()); b.remove(); }); }
+  el("br", "", a);
+  const act = (label, path, body, ask) => { el("button", label, a).onclick = () => { if (ask && !window.confirm(ask)) return; run(async () => { await api(path, body()); a.remove(); }); }; };
+  act("⚠️ সতর্কতা হিসেবে নাও", "/admin/approve", () => ({ id: r.id, level: "pending", desc: desc.value }));
+  act("⛔ যাচাই করেছি: উচ্চ ঝুঁকি", "/admin/approve", () => ({ id: r.id, level: "verified", desc: desc.value }), "প্রমাণ দেখে নিশ্চিত?");
+  act("🗑 বাতিল", "/admin/delete", () => ({ id: r.id }), "মুছে ফেলবে?");
+}
+async function run(job) { try { await job(); } catch (e) { $("msg").textContent = e.message; } }
+$("go").onclick = () => run(async () => {
+  if (!base) throw new Error("config.js-এ WORKER_URL বসাও");
+  $("msg").textContent = "আনা হচ্ছে..."; $("list").textContent = "";
+  const rows = await (await api("/admin/pending")).json();
+  $("msg").textContent = rows.length ? rows.length + "টি অপেক্ষায়" : "নতুন কোনো report নেই";
+  rows.forEach(card);
+});
+</script></html>

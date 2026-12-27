@@ -1,18 +1,7 @@
 /**
- * TRUSTSCAN report intake - Cloudflare Worker + R2.
- *
- * POST /report            public: the website sends a report (multipart form)
- * GET  /admin/pending     private: list pending reports (add ?full=1 to include WhatsApp numbers)
- * GET  /admin/image/<id>  private: view the evidence image
- * POST /admin/delete      private: body {"ids":[...]}
- * POST /admin/purge?days=7 private: delete reports (and images) older than N days
- * GET  /api/check       public API: ?value=...&type=... -> risk level from the site data (CORS open, 200/day/IP)
- * GET  /check?host=     website only: domain age (RDAP) and Google Safe Browsing (needs GSB_KEY)
- * POST /telegram        Telegram bot webhook (needs TG_TOKEN and TG_SECRET)
- * Extra variables/secrets: SITE_BASE (the website address, no trailing slash), GSB_KEY, TG_TOKEN, TG_SECRET.
- *
- * Bindings/secrets: REPORTS (R2 bucket), TURNSTILE_SECRET, ADMIN_TOKEN, ALLOWED_ORIGIN (var),
- * RATE (KV namespace, optional per-IP daily limit).
+ * TRUSTSCAN Worker. Bindings: DB (KV namespace, required), RATE (KV, optional).
+ * Secrets: TURNSTILE_SECRET, ADMIN_TOKEN (required), GSB_KEY, TG_TOKEN, TG_SECRET (optional).
+ * Variables: ALLOWED_ORIGIN, SITE_BASE.
  */
 const MAX_BODY = 400 * 1024;      // whole request
 const MAX_IMAGE = 150 * 1024;     // the browser already shrinks images to ~100 KB
@@ -44,7 +33,7 @@ function corsFor(request, env) {
   const allowed = String(env.ALLOWED_ORIGIN || "").split(",").map((s) => s.trim()).filter(Boolean);
   const ok = allowed.length === 0 || allowed.includes(origin);
   const headers = ok && origin
-    ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin" }
+    ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization", "Vary": "Origin" }
     : {};
   return { ok, headers };
 }
@@ -67,11 +56,12 @@ async function verifyTurnstile(token, ip, env) {
 }
 
 async function overLimit(env, ip, prefix = "rl", limit = DAILY_LIMIT) {
-  if (!env.RATE) return false;               // optional
+  const kv = prefix === "rl" ? env.DB : env.RATE; // report limit is always on; other limits are optional
+  if (!kv) return false;
   const key = `${prefix}:${ip}:${new Date().toISOString().slice(0, 10)}`;
-  const n = parseInt((await env.RATE.get(key)) || "0", 10);
+  const n = parseInt((await kv.get(key)) || "0", 10);
   if (n >= limit) return true;
-  await env.RATE.put(key, String(n + 1), { expirationTtl: 172800 });
+  await kv.put(key, String(n + 1), { expirationTtl: 172800 });
   return false;
 }
 
@@ -104,11 +94,11 @@ async function handleReport(request, env, cors) {
     if (file.size > MAX_IMAGE) return json({ error: "image_size" }, 413, cors.headers);
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (!isImage(bytes)) return json({ error: "image_type" }, 400, cors.headers);
-    await env.REPORTS.put(`images/${id}.jpg`, bytes, { httpMetadata: { contentType: "image/jpeg" } });
+    await env.DB.put(`images/${id}`, bytes, { expirationTtl: 90 * 86400 });
     hasImage = true;
   }
   const record = { id, t: type, v: value, c: cat, d: desc, e: evidence, wa: whatsapp, img: hasImage, ts: new Date().toISOString() };
-  await env.REPORTS.put(`pending/${id}.json`, JSON.stringify(record), { httpMetadata: { contentType: "application/json" } });
+  await env.DB.put(`pending/${id}`, JSON.stringify(record), { expirationTtl: 60 * 86400 });
   return json({ ok: true, id }, 200, cors.headers);
 }
 
@@ -119,64 +109,56 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 
-function authed(request, env, url) {
+function authed(request, env) {
   const h = request.headers.get("Authorization") || "";
-  const token = h.startsWith("Bearer ") ? h.slice(7) : url.searchParams.get("token") || "";
+  const token = h.startsWith("Bearer ") ? h.slice(7) : "";
   return Boolean(env.ADMIN_TOKEN) && token.length > 0 && safeEqual(token, env.ADMIN_TOKEN);
 }
 
-async function listPending(env) {
-  const out = [];
+async function listRows(env, prefix) {
+  const rows = [];
   let cursor;
   do {
-    const page = await env.REPORTS.list({ prefix: "pending/", cursor });
-    out.push(...page.objects);
-    cursor = page.truncated ? page.cursor : undefined;
-  } while (cursor && out.length < 5000);
-  return out;
+    const page = await env.DB.list({ prefix, cursor });
+    for (const k of page.keys) {
+      const r = await env.DB.get(k.name, "json");
+      if (r) rows.push(r);
+    }
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor && rows.length < 500);
+  return rows.sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
 }
 
+/** Nothing reaches the website until the admin approves it here. */
 async function handleAdmin(request, env, url) {
-  if (!authed(request, env, url)) return json({ error: "unauthorized" }, 401);
-  const path = url.pathname;
-  if (path === "/admin/pending" && request.method === "GET") {
-    const full = url.searchParams.get("full") === "1";
-    const rows = [];
-    for (const obj of await listPending(env)) {
-      const r = await (await env.REPORTS.get(obj.key)).json();
-      if (!full) delete r.wa;               // WhatsApp numbers never leave R2 by default
-      rows.push(r);
-    }
+  if (!authed(request, env)) return json({ error: "unauthorized" }, 401);
+  const path = url.pathname, get = request.method === "GET", post = request.method === "POST";
+  const safeId = (s) => String(s || "").replace(/[^a-f0-9-]/gi, "");
+  if (path === "/admin/pending" && get) return json(await listRows(env, "pending/"));
+  if (path === "/admin/approved" && get) {
+    const rows = await listRows(env, "approved/");
+    for (const r of rows) { delete r.wa; delete r.e; delete r.img; }
     return json(rows);
   }
-  if (path.startsWith("/admin/image/") && request.method === "GET") {
-    const id = path.slice("/admin/image/".length).replace(/[^a-f0-9-]/gi, "");
-    const obj = await env.REPORTS.get(`images/${id}.jpg`);
-    if (!obj) return json({ error: "not_found" }, 404);
-    return new Response(obj.body, { headers: { "Content-Type": "image/jpeg" } });
+  if (path.startsWith("/admin/image/") && get) {
+    const img = await env.DB.get(`images/${safeId(path.slice(13))}`, "arrayBuffer");
+    return img ? new Response(img, { headers: { "Content-Type": "image/jpeg" } }) : json({ error: "not_found" }, 404);
   }
-  if (path === "/admin/delete" && request.method === "POST") {
-    const { ids } = await request.json();
-    for (const raw of Array.isArray(ids) ? ids : []) {
-      const id = String(raw).replace(/[^a-f0-9-]/gi, "");
-      await env.REPORTS.delete(`pending/${id}.json`);
-      await env.REPORTS.delete(`images/${id}.jpg`);
-    }
+  if (path === "/admin/approve" && post) {
+    const body = await request.json();
+    const id = safeId(body.id);
+    const r = await env.DB.get(`pending/${id}`, "json");
+    if (!r) return json({ error: "not_found" }, 404);
+    const high = body.level === "verified";
+    const record = { ...r, d: clean(body.desc ?? r.d, 300), s: high ? "verified" : "pending", w: high ? 3 : 1 };
+    await env.DB.put(`approved/${id}`, JSON.stringify(record), { expirationTtl: 30 * 86400 });
+    await env.DB.delete(`pending/${id}`);
     return json({ ok: true });
   }
-  if (path === "/admin/purge" && request.method === "POST") {
-    const days = Math.max(1, parseInt(url.searchParams.get("days") || "7", 10));
-    const cutoff = Date.now() - days * 86400000;
-    let removed = 0;
-    for (const obj of await listPending(env)) {
-      if (new Date(obj.uploaded).getTime() < cutoff) {
-        const id = obj.key.slice("pending/".length, -".json".length);
-        await env.REPORTS.delete(obj.key);
-        await env.REPORTS.delete(`images/${id}.jpg`);
-        removed++;
-      }
-    }
-    return json({ ok: true, removed });
+  if (path === "/admin/delete" && post) {
+    const id = safeId((await request.json()).id);
+    for (const key of [`pending/${id}`, `approved/${id}`, `images/${id}`]) await env.DB.delete(key);
+    return json({ ok: true });
   }
   return json({ error: "not_found" }, 404);
 }
@@ -319,7 +301,11 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: cors.ok ? 204 : 403, headers: cors.headers });
     try {
       if (url.pathname === "/report" && request.method === "POST") return await handleReport(request, env, cors);
-      if (url.pathname.startsWith("/admin/")) return await handleAdmin(request, env, url);
+      if (url.pathname.startsWith("/admin/")) {
+        const res = await handleAdmin(request, env, url);
+        for (const [k, v] of Object.entries(cors.headers)) res.headers.set(k, v);
+        return res;
+      }
       if (url.pathname === "/api/check" && request.method === "GET") return await handleApiCheck(request, env, url);
       if (url.pathname === "/check" && request.method === "GET") return await handleCheck(request, env, url, cors);
       if (url.pathname === "/telegram" && request.method === "POST") return await handleTelegram(request, env);

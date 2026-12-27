@@ -1,11 +1,7 @@
 #!/usr/bin/env python3
-"""Pull new user reports from the Cloudflare Worker and merge them into source/reports.json.
+"""Import the reports the admin APPROVED on admin.html into source/reports.json.
 
-User reports are always PENDING with weight 1, and at most MAX_PER_ITEM reports per item are
-kept, so unverified reports can show "be careful" but never "high risk" on their own.
-To mark something as high risk, verify it and add it to source/manual.txt.
-
-Needs the secrets WORKER_URL and ADMIN_TOKEN (optional: without them only stored reports are merged).
+Needs the secrets WORKER_URL and ADMIN_TOKEN (without them only stored reports are merged).
 """
 from __future__ import annotations
 
@@ -27,7 +23,7 @@ STORE: Path = Path("source/user_reports.json")
 REPORTS: Path = Path("source/reports.json")
 KEEP_DAYS: int = 60        # unverified user reports expire after this many days
 MAX_PER_ITEM: int = 2      # max pending user reports counted per item
-PURGE_AFTER_DAYS: int = 7  # reports older than this are deleted from the cloud (already imported)
+VERIFIED_DAYS: int = 180  # admin-verified reports stay longer
 TIMEOUT: int = 30
 
 
@@ -59,10 +55,9 @@ def clean_entry(row: dict[str, Any]) -> dict[str, Any] | None:
     cat = text(row.get("c"), 20)
     if rtype not in VALID_TYPES or not value or not text(row.get("id"), 80):
         return None
-    evidence = text(row.get("e"), 300)
     return {"id": text(row.get("id"), 80), "t": rtype, "v": value,
             "c": cat if cat in CATEGORIES else "other", "d": text(row.get("d"), 300),
-            "e": evidence if evidence.lower().startswith("http") else "",
+            "s": "verified" if row.get("s") == "verified" else "pending",
             "date": text(row.get("ts"), 10) or date.today().isoformat()}
 
 
@@ -73,21 +68,21 @@ def main() -> None:
 
     if base and token:
         try:
-            rows = call(base, token, "/admin/pending")
+            rows = call(base, token, "/admin/approved")
             new = 0
             for row in rows if isinstance(rows, list) else []:
                 entry = clean_entry(row)
                 if entry and entry["id"] not in known_ids:
                     store.append(entry); known_ids.add(entry["id"]); new += 1
             print(f"Pulled {new} new user reports")
-            call(base, token, f"/admin/purge?days={PURGE_AFTER_DAYS}", "POST")
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as err:
             print(f"Worker not reachable, using stored reports only: {type(err).__name__}")
     else:
         print("WORKER_URL / ADMIN_TOKEN not set: merging stored reports only")
 
     cutoff = (date.today() - timedelta(days=KEEP_DAYS)).isoformat()
-    store = [s for s in store if str(s.get("date", "")) >= cutoff]
+    long_cutoff = (date.today() - timedelta(days=VERIFIED_DAYS)).isoformat()
+    store = [s for s in store if str(s.get("date", "")) >= (long_cutoff if s.get("s") == "verified" else cutoff)]
     STORE.parent.mkdir(parents=True, exist_ok=True)
     STORE.write_text(json.dumps(store, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
@@ -99,8 +94,8 @@ def main() -> None:
         if not key[1] or per_item[key] >= MAX_PER_ITEM:
             continue
         per_item[key] += 1
-        reports.append({"t": s["t"], "v": s["v"], "c": CATEGORIES[s["c"]], "d": s["d"], "s": "pending",
-                        "w": 1, "src": "user", "u": "", "date": s["date"]})  # user links stay out of the public data
+        reports.append({"t": s["t"], "v": s["v"], "c": CATEGORIES[s["c"]], "d": s["d"], "s": s.get("s", "pending"),
+                        "w": 3 if s.get("s") == "verified" else 1, "src": "user", "u": "", "date": s["date"]})  # user links stay out of the public data
         added += 1
     REPORTS.write_text(json.dumps(reports, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"User reports in data: {added} | stored: {len(store)} | total reports: {len(reports)}")

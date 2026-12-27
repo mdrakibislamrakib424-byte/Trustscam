@@ -10,5 +10,9 @@
  {
   "name": "Bangladesh Bank / BFIU (Google News)",
   "url": "https://news.google.com/rss/search?q=%22Bangladesh+Bank%22+OR+BFIU+warns+unauthorised+apps&hl=en-BD&gl=BD&ceid=BD:en"
+ },
+ {
+  "name": "BGD e-GOV CIRT",
+  "url": "https://news.google.com/rss/search?q=%22BGD+e-GOV+CIRT%22+scam+OR+phishing+OR+alert&hl=en-BD&gl=BD&ceid=BD:en"
  }
 ]

@@ -11,6 +11,7 @@ on:
       - "source/world.json"
       - "source/apps.json"
       - "source/feeds.json"
+      - "source/import.txt"
 
 permissions:
   contents: write

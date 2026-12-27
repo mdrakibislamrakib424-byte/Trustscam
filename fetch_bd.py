@@ -18,6 +18,7 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 from add_manual import CATEGORIES
+from build_data import normalize
 
 SRC = Path("source")
 KEYWORDS = re.compile(r"scam|fraud|fake|phishing|unauthori[sz]ed|illegal|loan app|প্রতারণা|ভুয়া|অবৈধ|অনুমোদনহীন", re.I)
@@ -83,6 +84,52 @@ def merge_apps():
     print(f"app entries: {count}")
 
 
+def detect(value):
+    """Same category rules as the website."""
+    low = value.lower()
+    digits = re.sub(r"[\s-]", "", value)
+    if re.fullmatch(r"(\+?880|0)1[3-9]\d{8}", digits):
+        return "phone", re.sub(r"^\+?880", "0", digits)
+    if re.fullmatch(r"[^\s@]+@[^\s@]+\.[a-z]{2,}", low):
+        return "email", low
+    if "play.google.com/store/apps/details" in low:
+        return "app", value
+    bare = re.sub(r"^https?://", "", low)
+    host = re.sub(r"^(www|m|web)\.", "", bare.split("/")[0])
+    if "/" in bare.rstrip("/") and host in ("facebook.com", "fb.com"):
+        return "page", value
+    if "/" in bare.rstrip("/") and host in ("instagram.com", "tiktok.com", "x.com", "twitter.com", "youtube.com", "t.me"):
+        return "profile", value
+    if re.fullmatch(r"[\w-]+(\.[\w-]+)+", host) and " " not in value:
+        return "url", value
+    return None
+
+
+def merge_import():
+    path = SRC / "import.txt"
+    reports = [r for r in load("reports.json", []) if r.get("src") != "import"]
+    seen = {(r["t"], normalize(r["t"], str(r["v"]))) for r in reports}
+    added = 0
+    for line in path.read_text(encoding="utf-8").splitlines() if path.exists() else []:
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        value, _, note = (part.strip() for part in line.partition("|"))
+        found = detect(value)
+        if not found:
+            print(f"import skipped (not recognised): line starting {value[:4]}")
+            continue
+        key = (found[0], normalize(*found))
+        if key in seen:
+            continue
+        seen.add(key)
+        reports.append({"t": found[0], "v": found[1], "c": CATEGORIES["other"], "d": note[:300] or "অভিযোগ পাওয়া গেছে, যাচাই হয়নি।",
+                        "s": "pending", "w": 1, "src": "import", "u": "", "date": date.today().isoformat()})
+        added += 1
+    save("reports.json", reports)
+    print(f"imported entries: {added}")
+
+
 def main():
     news = {n["url"]: n for n in load("bd_news.json", [])}
     candidates = {c["id"]: c for c in load("app_candidates.json", [])}
@@ -109,6 +156,7 @@ def main():
     save("bd_news.json", sorted(news.values(), key=lambda n: n["date"], reverse=True)[:60])
     save("app_candidates.json", list(candidates.values()))
     merge_apps()
+    merge_import()
 
 
 if __name__ == "__main__":

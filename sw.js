@@ -1,5 +1,5 @@
 /* TRUSTSCAN service worker: the page opens offline, data is always fetched fresh when online. */
-const CACHE = "trustscan-v3";
+const CACHE = "trustscan-v4";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png"];
 
 self.addEventListener("install", (e) => {
@@ -15,7 +15,7 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;         // never touch other sites
-  const networkFirst = req.mode === "navigate" || url.pathname.includes("/data/") || url.pathname.endsWith("/config.js");
+  const networkFirst = req.mode === "navigate" || url.pathname.includes("/data/") || url.pathname.endsWith("/config.js") || url.pathname.endsWith("/community.js");
   if (networkFirst) {
     e.respondWith(fetch(req).then((res) => {
       const copy = res.clone();

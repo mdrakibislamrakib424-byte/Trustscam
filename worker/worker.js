@@ -134,6 +134,18 @@ async function handleAdmin(request, env, url) {
   if (!authed(request, env)) return json({ error: "unauthorized" }, 401);
   const path = url.pathname, get = request.method === "GET", post = request.method === "POST";
   const safeId = (s) => String(s || "").replace(/[^a-f0-9-]/gi, "");
+  if (path === "/admin/posts" && get) {
+    const all = [];
+    let cursor;
+    do { const page = await readPosts(env, cursor, 100); all.push(...page.rows); cursor = page.next; } while (cursor && all.length < 900);
+    return json(all.map((p) => ({ ...p, image: `${url.origin}/posts/img/${p.id}` })));
+  }
+  if (path === "/admin/post-delete" && post) {
+    const id = safeId((await request.json()).id);
+    await env.DB.delete(`post/${id}`);
+    await env.DB.delete(`postimg/${id}`);
+    return json({ ok: true });
+  }
   if (path === "/admin/pending" && get) return json(await listRows(env, "pending/"));
   if (path === "/admin/approved" && get) {
     const rows = await listRows(env, "approved/");
@@ -294,6 +306,79 @@ async function handleTelegram(request, env) {
   return json({ ok: true });
 }
 
+/* ---------------- community posts (no approval; protected by captcha, limits and flags) ---------------- */
+const HIDE_AT_FLAGS = 5;
+const POST_IMAGE = 100 * 1024;
+
+async function voterId(request) {
+  const raw = (request.headers.get("CF-Connecting-IP") || "") + (request.headers.get("User-Agent") || "");
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+  return [...new Uint8Array(buf)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function readPosts(env, cursor, limit) {
+  const page = await env.DB.list({ prefix: "post/", cursor, limit });
+  const rows = (await Promise.all(page.keys.map((k) => env.DB.get(k.name, "json")))).filter(Boolean);
+  return { rows, next: page.list_complete ? null : page.cursor };
+}
+
+async function handlePosts(request, env, url, cors) {
+  const path = url.pathname, post = request.method === "POST";
+  const safe = (s) => String(s || "").replace(/[^0-9a-f-]/g, "");
+  if (path.startsWith("/posts/img/")) {
+    const img = await env.DB.get(`postimg/${safe(path.slice(11))}`, "arrayBuffer");
+    return img ? new Response(img, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff" } }) : json({ error: "not_found" }, 404);
+  }
+  if (!cors.ok) return json({ error: "origin" }, 403);
+  const reply = (data, status = 200) => json(data, status, cors.headers);
+  if (path === "/posts" && !post) {
+    const { rows, next } = await readPosts(env, url.searchParams.get("cursor") || undefined, 20);
+    return reply({ posts: rows.filter((p) => p.flags < HIDE_AT_FLAGS), next });
+  }
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  if (path === "/posts" && post) {
+    if (Number(request.headers.get("Content-Length") || 0) > 200 * 1024) return reply({ error: "image_size" }, 413);
+    const form = await request.formData();
+    if (!(await verifyTurnstile(String(form.get("token") || ""), ip, env))) return reply({ error: "captcha" }, 403);
+    let link;
+    try {
+      const raw = clean(form.get("url"), 200);
+      link = new URL(/^https?:/i.test(raw) ? raw : "https://" + raw);
+      if (!link.hostname.includes(".")) throw new Error("host");
+    } catch (e) { return reply({ error: "url" }, 400); }
+    const desc = clean(form.get("desc"), 300);
+    if (desc.length < 10) return reply({ error: "desc" }, 400);
+    if (/[0-9\u09E6-\u09EF]{9,}/.test(desc.replace(/[\s-]/g, ""))) return reply({ error: "number" }, 400);
+    const file = form.get("image");
+    if (!file || typeof file === "string" || file.size > POST_IMAGE) return reply({ error: "image_size" }, 413);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return reply({ error: "image_type" }, 400);
+    if (await overLimit(env, ip)) return reply({ error: "rate" }, 429);
+    const id = `${9999999999999 - Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
+    await env.DB.put(`postimg/${id}`, bytes);
+    await env.DB.put(`post/${id}`, JSON.stringify({ id, url: link.href, desc, date: new Date().toISOString(), real: 0, scam: 0, flags: 0 }));
+    return reply({ ok: true, id });
+  }
+  if ((path === "/posts/vote" || path === "/posts/flag") && post) {
+    const body = await request.json();
+    const id = safe(body.id);
+    const item = await env.DB.get(`post/${id}`, "json");
+    if (!item) return reply({ error: "not_found" }, 404);
+    const flag = path === "/posts/flag";
+    const choice = flag ? "flag" : body.choice === "real" ? "real" : "scam";
+    const key = `${flag ? "flag" : "vote"}/${id}/${await voterId(request)}`;
+    const before = await env.DB.get(key);
+    if (before !== choice) {
+      if (flag) item.flags += 1;
+      else { item[choice] += 1; if (before) item[before] = Math.max(0, item[before] - 1); }
+      await env.DB.put(key, choice);
+      await env.DB.put(`post/${id}`, JSON.stringify(item));
+    }
+    return reply({ ok: true, real: item.real, scam: item.scam });
+  }
+  return reply({ error: "not_found" }, 404);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -301,6 +386,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: cors.ok ? 204 : 403, headers: cors.headers });
     try {
       if (url.pathname === "/report" && request.method === "POST") return await handleReport(request, env, cors);
+      if (url.pathname === "/posts" || url.pathname.startsWith("/posts/")) return await handlePosts(request, env, url, cors);
       if (url.pathname.startsWith("/admin/")) {
         const res = await handleAdmin(request, env, url);
         for (const [k, v] of Object.entries(cors.headers)) res.headers.set(k, v);

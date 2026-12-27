@@ -3,6 +3,7 @@
 <style>:root{color-scheme:light dark}body{font:16px system-ui,sans-serif;max-width:640px;margin:auto;padding:14px}input,textarea,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #8886;box-sizing:border-box}input,textarea{width:100%}button{margin:6px 6px 0 0;cursor:pointer}article{border:1px solid #8886;border-radius:12px;padding:12px;margin-top:12px;overflow-wrap:anywhere}img{max-width:100%;margin-top:8px}</style>
 <h1>Report যাচাই</h1>
 <input id="tok" type="password" placeholder="ADMIN_TOKEN" autocomplete="current-password"><button id="go">দেখাও</button>
+<button id="posts">পোস্ট দেখাও</button><button id="export">পোস্ট JSON ডাউনলোড</button>
 <p id="msg"></p><div id="list"></div>
 <script src="config.js"></script>
 <script>
@@ -29,6 +30,26 @@ function card(r) {
   act("⛔ যাচাই করেছি: উচ্চ ঝুঁকি", "/admin/approve", () => ({ id: r.id, level: "verified", desc: desc.value }), "প্রমাণ দেখে নিশ্চিত?");
   act("🗑 বাতিল", "/admin/delete", () => ({ id: r.id }), "মুছে ফেলবে?");
 }
+$("export").onclick = () => run(async () => {
+  const rows = await (await api("/admin/posts")).json();
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(rows, null, 2)], { type: "application/json" }));
+  link.download = "posts-" + new Date().toISOString().slice(0, 10) + ".json";
+  link.click();
+  $("msg").textContent = rows.length + "টি পোস্ট ডাউনলোড হলো";
+});
+$("posts").onclick = () => run(async () => {
+  const rows = await (await api("/admin/posts")).json();
+  $("list").textContent = ""; $("msg").textContent = rows.length + "টি পোস্ট";
+  rows.forEach((p) => {
+    const box = el("article", "", $("list"));
+    el("b", p.url, box);
+    el("p", p.desc + " | আসল " + p.real + " · স্ক্যাম " + p.scam + " · flag " + p.flags, box);
+    const img = el("img", "", box); img.src = p.image; img.loading = "lazy";
+    el("br", "", box);
+    el("button", "🗑 মুছো", box).onclick = () => { if (window.confirm("মুছে ফেলবে?")) run(async () => { await api("/admin/post-delete", { id: p.id }); box.remove(); }); };
+  });
+});
 async function run(job) { try { await job(); } catch (e) { $("msg").textContent = e.message; } }
 $("go").onclick = () => run(async () => {
   if (!base) throw new Error("config.js-এ WORKER_URL বসাও");

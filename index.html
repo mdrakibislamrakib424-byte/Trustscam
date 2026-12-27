@@ -170,6 +170,10 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 body[data-view="settings"] .hero{padding:0}
 body[data-view="settings"] main>:not(#settings){display:none}
 body[data-view="settings"] .hero>:not(.top){display:none}
+.pform{display:grid;gap:10px;margin-bottom:22px}.pform input,.pform textarea,.pform button,#pMore{font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);box-sizing:border-box;width:100%}
+.post{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:14px;background:var(--surface);overflow-wrap:anywhere}.post img{width:100%;max-height:320px;object-fit:contain;border-radius:10px}
+.votes{display:flex;gap:10px}.votes button{flex:1;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink)}.votes button[aria-pressed="true"]{border:2px solid var(--ink)}
+.post .flag{border:0;background:none;color:var(--muted);font-size:12px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -305,6 +309,7 @@ body[data-view="settings"] .hero>:not(.top){display:none}
     </form>
   </section>
 <section id="bdnews"><h2 data-i="nH"></h2><div id="newsList"></div></section>
+<section id="posts"></section>
 <section id="settings">
     <h2 data-i="sH"></h2>
     <h3 data-i="sMode"></h3><div class="opts" id="sModes"></div>
@@ -1213,5 +1218,6 @@ applyTheme();
 renderBrTabs();
 route();
 </script>
+<script src="community.js"></script>
 </body>
 </html>

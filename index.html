@@ -134,7 +134,7 @@ dialog h2{margin-top:0}dialog p{color:var(--muted)}
 .witem{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:list-item}
 .wval{font-size:22px;font-weight:700;color:var(--cyan-d)}.plain{list-style:none;margin:6px 0 0;padding:0}
 [hidden]{display:none!important}
-body.listing .hero,body.listing #world,body.listing #week,body.listing #browse h2,body.listing #browse h2+p{display:none}
+body.listing #bdnews,body.listing .hero,body.listing #world,body.listing #week,body.listing #browse h2,body.listing #browse h2+p{display:none}
 .wmore{margin:8px 0}.wmore summary{cursor:pointer;font-weight:600}.wmore p{margin:6px 0}
 .views{position:sticky;top:0;z-index:30;display:flex;gap:6px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;justify-content:center}
 .vtab{flex:0 0 auto;font:inherit;font-size:15px;font-weight:600;padding:8px 18px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);cursor:pointer;white-space:nowrap}
@@ -304,6 +304,7 @@ body[data-view="settings"] .hero>:not(.top){display:none}
       <div id="aToast" role="status" style="color:var(--safe)"></div>
     </form>
   </section>
+<section id="bdnews"><h2 data-i="nH"></h2><div id="newsList"></div></section>
 <section id="settings">
     <h2 data-i="sH"></h2>
     <h3 data-i="sMode"></h3><div class="opts" id="sModes"></div>
@@ -416,7 +417,7 @@ function render(value, reports, isDemo) {
   const level = wt === 0 ? "safe" : wt < 3 ? "warn" : "bad";
   const title = wt === 0 ? t.none : wt < 3 ? t.low : t.high;
   const pct = Math.min(100, wt === 0 ? 8 : wt * 28);
-  const items = reports.map((r) => `<li><b>${r.s && r.s !== "pending" && BADGE[r.s] ? `<span class="pl badge ${BADGE[r.s][1]}">${t[BADGE[r.s][0]]}</span>` : ""}${esc(r.c)}</b>${esc(r.d)}${safeUrl(r.u) ? ` <a href="${safeUrl(r.u)}" target="_blank" rel="noopener noreferrer">${t.src}</a>` : ""}</li>`).join("");
+  const items = reports.map((r) => `<li><b>${r.s && r.s !== "pending" && BADGE[r.s] ? `<span class="pl badge ${BADGE[r.s][1]}">${t[BADGE[r.s][0]]}</span>` : ""}${esc(r.c)}</b>${esc(r.d)}</li>`).join("");
   $("result").innerHTML = `<article class="verdict ${level}">
     ${isDemo ? `<span class="demo-tag">${t.demoTag}</span>` : ""}
     <div class="vhead"><h2 class="vtitle">${title}</h2><span class="pill">${n === 0 ? t.nr : num(n) + t.cnt}</span></div>
@@ -1071,7 +1072,7 @@ function renderWorld() {
   if (!worldData || !Array.isArray(worldData.rows)) { box.innerHTML = `<li class="meta">${t.wNone}</li>`; $("wNote").textContent = ""; return; }
   const q = /** @type {HTMLInputElement} */ ($("wQ")).value.trim().toLowerCase();
   const rows = worldData.rows.filter((r) => !q || [r.c.bn, r.c.en, r.m.bn, r.m.en, r.v, r.s].join(" ").toLowerCase().includes(q));
-  box.innerHTML = rows.length ? rows.map((r) => `<li class="witem"><b>${esc(r.c[lang] || r.c.en)}</b> <span class="meta">${esc(String(r.y))}</span><div>${esc(r.m[lang] || r.m.en)}</div><div class="wval">${esc(r.v)}</div>${r.i ? `<details class="wmore"><summary>${t.wMore}</summary><p><b>${esc(r.i.title)}</b></p><p>${esc(r.i.summary)}</p><p class="meta">${t.wRead}: ${esc(r.i.read)}</p></details>` : ""}<a href="${safeUrl(r.u)}" target="_blank" rel="noopener noreferrer">${t.wSrc}: ${esc(r.s)}</a></li>`).join("") : `<li class="meta">${t.wNone}</li>`;
+  box.innerHTML = rows.length ? rows.map((r) => `<li class="witem"><b>${esc(r.c[lang] || r.c.en)}</b> <span class="meta">${esc(String(r.y))}</span><div>${esc(r.m[lang] || r.m.en)}</div><div class="wval">${esc(r.v)}</div>${r.i ? `<details class="wmore"><summary>${t.wMore}</summary><p><b>${esc(r.i.title)}</b></p><p>${esc(r.i.summary)}</p><p class="meta">${t.wRead}: ${esc(r.i.read)}</p></details>` : ""}<span class="meta">${t.wSrc}: ${esc(r.s)}</span></li>`).join("") : `<li class="meta">${t.wNone}</li>`;
   $("wNote").textContent = (worldData.note && (worldData.note[lang] || worldData.note.en)) || "";
 }
 function renderWeek() {
@@ -1110,6 +1111,7 @@ Object.assign(T.bn, { v_check: "যাচাই", v_data: "ডাটা", v_repo
 Object.assign(T.en, { v_check: "Check", v_data: "Data", v_report: "Report", v_tools: "Tools & guides", brBack: "← All categories", inst: "Install", instHelp: "Open the browser menu (⋮) and choose “Install app” or “Add to Home screen”. If it is already installed, open it from your home screen.", wMore: "Source summary", wRead: "Read on" });
 let metaLoaded = false;
 const VIEWS = { check: ["checkers", "how", "fair"], data: ["browse", "world", "week"], report: ["report", "appeal"], tools: ["batch", "tools", "learn", "help"], settings: ["settings"] };
+VIEWS.data.push("bdnews");
 const VIEW_OF = {};
 Object.entries(VIEWS).forEach(([v, ids]) => ids.forEach((id) => { VIEW_OF[id] = v; }));
 let curView = "check";
@@ -1200,6 +1202,11 @@ function route() {
 }
 window.addEventListener("popstate", route);
 
+Object.assign(T.bn, { nH: "বাংলাদেশের প্রতারণার খবর" });
+Object.assign(T.en, { nH: "Scam news from Bangladesh" });
+getJson("data/bd_news.json", []).then((rows) => {
+  $("newsList").innerHTML = rows.filter((n) => /^https?:/.test(n.url)).slice(0, 15).map((n) => `<p><b>${esc(n.title)}</b><br>${n.summary ? esc(n.summary) + "<br>" : ""}<span class="meta">${esc(n.source)} · ${esc(n.date)}</span></p>`).join("") || "<p>—</p>";
+});
 initTurnstile();
 apply();
 applyTheme();

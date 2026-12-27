@@ -142,6 +142,10 @@ def build_world() -> int:
         return (0 if r["c"].get("en") == "World" else 1, str(r["c"].get("en", "")), year)
 
     rows.sort(key=order)
+    news_file = WORLD_SRC.with_name("bd_news.json")        # written by fetch_bd.py
+    if news_file.exists():
+        Path("data").mkdir(exist_ok=True)
+        Path("data/bd_news.json").write_text(news_file.read_text(encoding="utf-8"), encoding="utf-8")
     info_file = WORLD_SRC.with_name("world_info.json")     # written by fetch_world.py
     info = json.loads(info_file.read_text(encoding="utf-8")) if info_file.exists() else {}
     for r in rows:

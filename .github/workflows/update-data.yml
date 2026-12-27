@@ -9,9 +9,14 @@ on:
       - "source/manual.txt"   # runs automatically when you edit the manual list
       - "source/official.txt"
       - "source/world.json"
+      - "source/apps.json"
+      - "source/feeds.json"
 
 permissions:
   contents: write
+
+concurrency:
+  group: update-data
 
 jobs:
   update:
@@ -22,6 +27,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Restore full list from Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          releases=$(gh release list --limit 100 --json tagName --jq '.[].tagName')
+          if echo "$releases" | grep -qx data-store; then
+            gh release download data-store -p 'reports*.json.gz' -D /tmp/store
+            f=/tmp/store/reports.json.gz
+            [ -f "$f" ] || f=/tmp/store/reports-prev.json.gz
+            gunzip -c "$f" > source/reports.json
+            cp "$f" /tmp/prev.gz
+          fi
+          test -s source/reports.json   # never continue with an empty list
 
       - name: Download feeds
         env:
@@ -40,17 +60,32 @@ jobs:
       - name: Merge manual entries
         run: python3 add_manual.py
 
+      - name: Bangladesh apps and news
+        run: python3 fetch_bd.py
+
       - name: Read statistics sources
         run: python3 fetch_world.py
 
       - name: Build data files
         run: python3 build_data.py
 
+      - name: Save full list to Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view data-store >/dev/null 2>&1 || gh release create data-store --title "Data store" --notes "Full report list (used by the daily update)" --latest=false
+          if [ -f /tmp/prev.gz ]; then cp /tmp/prev.gz /tmp/reports-prev.json.gz; gh release upload data-store /tmp/reports-prev.json.gz --clobber; fi
+          gzip -9 -c source/reports.json > /tmp/reports.json.gz
+          gh release upload data-store /tmp/reports.json.gz --clobber
+
       - name: Commit changes
         run: |
           git config user.name "trustscan-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add source data
+          grep -qx "source/reports.json" .gitignore 2>/dev/null || echo "source/reports.json" >> .gitignore
+          git rm --cached --quiet --ignore-unmatch source/reports.json
+          git add .gitignore source data
           git diff --cached --quiet || git commit -m "Data update"
           git pull --rebase
           git push

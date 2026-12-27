@@ -133,6 +133,9 @@ dialog h2{margin-top:0}dialog p{color:var(--muted)}
 .wlist{margin:12px 0;padding-left:26px;display:grid;gap:10px}html[lang="bn"] .wlist{list-style-type:bengali}
 .witem{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:list-item}
 .wval{font-size:22px;font-weight:700;color:var(--cyan-d)}.plain{list-style:none;margin:6px 0 0;padding:0}
+[hidden]{display:none!important}
+body.listing .hero,body.listing #world,body.listing #week,body.listing #browse h2,body.listing #browse h2+p{display:none}
+.wmore{margin:8px 0}.wmore summary{cursor:pointer;font-weight:600}.wmore p{margin:6px 0}
 .views{position:sticky;top:0;z-index:30;display:flex;gap:6px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;justify-content:center}
 .vtab{flex:0 0 auto;font:inherit;font-size:15px;font-weight:600;padding:8px 18px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);cursor:pointer;white-space:nowrap}
 .vtab[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -151,6 +154,8 @@ form.report .btn{justify-self:start}
 footer{margin-top:60px;padding:26px 0 34px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 @media(max-width:600px){.cols{grid-template-columns:1fr}nav .lnk{display:none}.row{flex-direction:column}.btn{width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.views{justify-content:safe center}
+@media (max-width:460px){.views{gap:4px;padding:8px 6px}.views .vtab{font-size:13px;padding:8px 9px}}
 </style>
 </head>
 <body>
@@ -896,7 +901,7 @@ async function onReport(e) {
 
 /* Category browser: list every entry of a category, search inside it */
 const bro = { type: "", all: [], view: [], shown: 0 };
-const PAGE = 50;
+const PAGE = 100;
 let metaCounts = {};
 function renderBrTabs() {
   const t = T[lang];
@@ -910,7 +915,9 @@ function renderBrTabs() {
 async function openBrowse(type) {
   bro.type = type; $("brPanel").hidden = false;
   $("brList").innerHTML = '<li class="skel"></li>';
-  bro.all = await getJson(`data/${type}/list.json`, []);
+  const rows = await getJson(`data/${type}/list.json`, []);
+  if (bro.type !== type) return; // the person already left or opened another list
+  bro.all = rows;
   /** @type {HTMLInputElement} */ ($("brQ")).value = "";
   filterBrowse(); renderBrTabs();
 }
@@ -933,8 +940,9 @@ function moreBrowse() {
 document.addEventListener("click", (e) => {
   const el = /** @type {HTMLElement} */ (e.target).closest("[data-br],[data-bv]");
   if (!el) return;
-  if (el.hasAttribute("data-br")) { openBrowse(el.getAttribute("data-br")); return; }
-  showView("check", { scroll: false });
+  if (el.hasAttribute("data-br")) { history.pushState({ list: true }, "", "#list-" + el.getAttribute("data-br")); route(); return; }
+  history.pushState(null, "", location.pathname + location.search);
+  showView("check", { silent: true, scroll: false });
   setType(bro.type);
   /** @type {HTMLInputElement} */ ($("q")).value = decodeURIComponent(el.getAttribute("data-bv"));
   /** @type {HTMLFormElement} */ ($("searchForm")).requestSubmit();
@@ -1029,7 +1037,7 @@ function renderWorld() {
   if (!worldData || !Array.isArray(worldData.rows)) { box.innerHTML = `<li class="meta">${t.wNone}</li>`; $("wNote").textContent = ""; return; }
   const q = /** @type {HTMLInputElement} */ ($("wQ")).value.trim().toLowerCase();
   const rows = worldData.rows.filter((r) => !q || [r.c.bn, r.c.en, r.m.bn, r.m.en, r.v, r.s].join(" ").toLowerCase().includes(q));
-  box.innerHTML = rows.length ? rows.map((r) => `<li class="witem"><b>${esc(r.c[lang] || r.c.en)}</b> <span class="meta">${esc(String(r.y))}</span><div>${esc(r.m[lang] || r.m.en)}</div><div class="wval">${esc(r.v)}</div><a href="${safeUrl(r.u)}" target="_blank" rel="noopener noreferrer">${t.wSrc}: ${esc(r.s)}</a></li>`).join("") : `<li class="meta">${t.wNone}</li>`;
+  box.innerHTML = rows.length ? rows.map((r) => `<li class="witem"><b>${esc(r.c[lang] || r.c.en)}</b> <span class="meta">${esc(String(r.y))}</span><div>${esc(r.m[lang] || r.m.en)}</div><div class="wval">${esc(r.v)}</div>${r.i ? `<details class="wmore"><summary>${t.wMore}</summary><p><b>${esc(r.i.title)}</b></p><p>${esc(r.i.summary)}</p><p class="meta">${t.wRead}: ${esc(r.i.read)}</p></details>` : ""}<a href="${safeUrl(r.u)}" target="_blank" rel="noopener noreferrer">${t.wSrc}: ${esc(r.s)}</a></li>`).join("") : `<li class="meta">${t.wNone}</li>`;
   $("wNote").textContent = (worldData.note && (worldData.note[lang] || worldData.note.en)) || "";
 }
 function renderWeek() {
@@ -1062,21 +1070,35 @@ Object.assign(DOCS, {
 
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 /* ================= Pages (tabs): Check / Data / Report / Tools ================= */
-Object.assign(T.bn, { v_check: "যাচাই", v_data: "ডাটা", v_report: "রিপোর্ট করুন", v_tools: "টুলস ও গাইড", brBack: "← সব ক্যাটাগরি" });
-Object.assign(T.en, { v_check: "Check", v_data: "Data", v_report: "Report", v_tools: "Tools & guides", brBack: "← All categories" });
+Object.assign(T.bn, { v_check: "যাচাই", v_data: "ডাটা", v_report: "রিপোর্ট করুন", v_tools: "টুলস ও গাইড", brBack: "← সব ক্যাটাগরি", inst: "ইনস্টল", instHelp: "ব্রাউজারের মেনু (⋮) খুলে “Install app” বা “Add to Home screen” চাপুন। আগে ইনস্টল করা থাকলে হোম স্ক্রিন থেকে খুলুন।", wMore: "সূত্রের সারাংশ", wRead: "পড়া হয়েছে" });
+Object.assign(T.en, { v_check: "Check", v_data: "Data", v_report: "Report", v_tools: "Tools & guides", brBack: "← All categories", inst: "Install", instHelp: "Open the browser menu (⋮) and choose “Install app” or “Add to Home screen”. If it is already installed, open it from your home screen.", wMore: "Source summary", wRead: "Read on" });
 let metaLoaded = false;
 const VIEWS = { check: ["checkers", "how", "fair"], data: ["browse", "world", "week"], report: ["report", "appeal"], tools: ["batch", "tools", "learn", "help"] };
 const VIEW_OF = {};
 Object.entries(VIEWS).forEach(([v, ids]) => ids.forEach((id) => { VIEW_OF[id] = v; }));
 let curView = "check";
+/* Install as an app */
+let installEvent = null;
+const isInstalled = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvent = e; });
+window.addEventListener("appinstalled", () => { installEvent = null; const b = $("installBtn"); if (b) b.remove(); });
+document.addEventListener("click", async (e) => {
+  if (!(/** @type {HTMLElement} */ (e.target)).closest("#installBtn")) return;
+  if (installEvent) { const ev = installEvent; installEvent = null; ev.prompt(); await ev.userChoice; return; }
+  const t = T[lang];
+  $("docBody").innerHTML = `<h2>${t.inst}</h2><p>${t.instHelp}</p>`;
+  openDlg();
+});
 function renderViewTabs() {
   const t = T[lang];
-  $("viewTabs").innerHTML = Object.keys(VIEWS).map((k) => `<button type="button" class="vtab" data-vtab="${k}" aria-pressed="${k === curView}">${t["v_" + k]}</button>`).join("");
+  $("viewTabs").innerHTML = Object.keys(VIEWS).map((k) => `<button type="button" class="vtab" data-vtab="${k}" aria-pressed="${k === curView}">${t["v_" + k]}</button>`).join("")
+    + (isInstalled() ? "" : `<button type="button" class="vtab" id="installBtn">${t.inst}</button>`);
 }
 /** Show one page of the site (the others are hidden). The address gets #data, #report or #tools so it can be shared. */
 function showView(name, opts = {}) {
   if (!VIEWS[name]) name = "check";
   curView = name;
+  document.body.classList.remove("listing");
   document.body.dataset.view = name;
   Object.entries(VIEWS).forEach(([v, ids]) => ids.forEach((id) => { const el = document.getElementById(id); if (el) el.hidden = v !== name; }));
   renderViewTabs();
@@ -1091,14 +1113,34 @@ document.addEventListener("click", (e) => {
   const id = a.getAttribute("href").slice(1);
   if (VIEW_OF[id]) { e.preventDefault(); showView(VIEW_OF[id], { scroll: false }); document.getElementById(id).scrollIntoView({ behavior: "smooth" }); }
 });
-$("brBack").addEventListener("click", () => { bro.type = ""; renderBrTabs(); });
+$("brBack").addEventListener("click", () => {
+  if (history.state && history.state.list) { history.back(); return; }
+  history.replaceState(null, "", "#data"); route();
+});
 const viewFromHash = () => { const h = location.hash.slice(1); return VIEWS[h] ? h : VIEW_OF[h] || "check"; };
-window.addEventListener("hashchange", () => showView(viewFromHash(), { silent: true }));
+let dataScroll = 0;
+/** #list-<type> is a full page for one category; the phone's back button returns to the categories. */
+function route() {
+  const m = location.hash.match(/^#list-(\w+)$/);
+  if (m && TYPES.includes(m[1])) {
+    if (!document.body.classList.contains("listing")) dataScroll = window.scrollY;
+    showView("data", { silent: true, scroll: false });
+    document.body.classList.add("listing");
+    window.scrollTo(0, 0);
+    openBrowse(m[1]);
+    return;
+  }
+  const wasList = Boolean(bro.type);
+  bro.type = ""; renderBrTabs();
+  showView(viewFromHash(), { silent: true, scroll: false });
+  if (wasList && curView === "data") window.scrollTo(0, dataScroll);
+}
+window.addEventListener("popstate", route);
 
 initTurnstile();
 apply();
 renderBrTabs();
-showView(viewFromHash(), { silent: true, scroll: false });
+route();
 </script>
 </body>
 </html>

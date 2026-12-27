@@ -142,6 +142,11 @@ def build_world() -> int:
         return (0 if r["c"].get("en") == "World" else 1, str(r["c"].get("en", "")), year)
 
     rows.sort(key=order)
+    info_file = WORLD_SRC.with_name("world_info.json")     # written by fetch_world.py
+    info = json.loads(info_file.read_text(encoding="utf-8")) if info_file.exists() else {}
+    for r in rows:
+        if r["u"] in info:
+            r["i"] = info[r["u"]]
     out = {"updated": data.get("updated", ""), "note": data.get("note", {}), "rows": rows}
     (OUT / "world.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return len(rows)

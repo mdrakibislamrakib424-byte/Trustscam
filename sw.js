@@ -1,5 +1,5 @@
 /* TRUSTSCAN service worker: the page opens offline, data is always fetched fresh when online. */
-const CACHE = "trustscan-v1";
+const CACHE = "trustscan-v2";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png"];
 
 self.addEventListener("install", (e) => {

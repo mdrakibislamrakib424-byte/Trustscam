@@ -40,6 +40,9 @@ jobs:
       - name: Merge manual entries
         run: python3 add_manual.py
 
+      - name: Read statistics sources
+        run: python3 fetch_world.py
+
       - name: Build data files
         run: python3 build_data.py
 

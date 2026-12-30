@@ -19,7 +19,7 @@
 <meta property="og:image" content="https://mdrakibislamrakib424-byte.github.io/Trustscam/og.png">
 <meta name="twitter:image" content="https://mdrakibislamrakib424-byte.github.io/Trustscam/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --navy:#07182B; --navy2:#0E2A47; --cyan:#22C7E0; --cyan-d:#0A9DB8;
@@ -193,6 +193,7 @@ h2{font-size:1.45rem;letter-spacing:-.01em;margin-bottom:6px}
 .pform input[type=file]::file-selector-button{font:inherit;border:0;border-radius:8px;padding:8px 12px;margin-right:10px;background:var(--cyan);color:#07182B}
 .pform label{display:grid;gap:6px;font-weight:600}
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -1154,7 +1155,7 @@ async function installApp() {
 }
 /* Theme: mode + accent colour, remembered on this device */
 const ICONS = { check: "🔍", data: "📊", report: "🚩", tools: "🧰", settings: "⚙️" };
-const ACCENTS = [["#22C7E0", "#0A7F96"], ["#34D399", "#047857"], ["#60A5FA", "#1D4ED8"], ["#C084FC", "#7E22CE"], ["#FB923C", "#C2410C"], ["#F472B6", "#BE185D"]];
+const ACCENTS = [["#6FD3AE", "#0C6B4C"], ["#34D399", "#047857"], ["#60A5FA", "#1D4ED8"], ["#C084FC", "#7E22CE"], ["#FB923C", "#C2410C"], ["#F472B6", "#BE185D"]];
 const prefs = { mode: "auto", accent: 0 };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem("ts-theme") || "{}")); } catch (e) { /* use defaults */ }
 const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");

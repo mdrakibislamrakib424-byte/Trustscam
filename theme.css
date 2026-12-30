@@ -1,0 +1,23 @@
+/* D2 design with light box colours. Only looks change; no content is added or removed. */
+:root,:root[data-theme="light"]{--bg:#F8F6F1;--surface:#FFFFFF;--ink:#14261F;--muted:#53655C;--line:#E2DED3;
+  --t1:#DCEFE6;--t2:#E2EBF3;--t3:#F7E9D7;--t4:#ECE6F3;--on:#FFFFFF;--btn:var(--cyan-d)}
+:root[data-theme="dark"]{--bg:#0F1713;--surface:#17211C;--ink:#ECF3EF;--muted:#A5B6AD;--line:#2B3A32;
+  --t1:#1A2D24;--t2:#1B2833;--t3:#2E261A;--t4:#262233;--on:#0C1712;--btn:var(--cyan)}
+body{font-family:"Anek Bangla","Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.hero{background:var(--bg);color:var(--ink)}
+.hero h1,.top,.top a,.hero p,.hero .trust{color:var(--ink)}
+.checker{background:transparent;border:0;box-shadow:none;padding:0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:visible;margin-bottom:14px}
+.tabs .tab,:root[data-theme="dark"] .tabs .tab[aria-pressed="true"],.tabs .tab[aria-pressed="true"]{min-height:74px;display:flex;align-items:flex-end;text-align:left;white-space:normal;padding:12px 14px;border-radius:20px;border:2px solid transparent;background:var(--t1);color:var(--ink);font-weight:700;font-size:16px}
+.tabs .tab:nth-child(4n+2){background:var(--t2)}.tabs .tab:nth-child(4n+3){background:var(--t3)}.tabs .tab:nth-child(4n){background:var(--t4)}
+.tabs .tab[aria-pressed="true"],:root[data-theme="dark"] .tabs .tab[aria-pressed="true"]{border-color:var(--cyan-d)}
+.tabs .tab[aria-pressed="true"]::after{content:"✓";margin-left:auto;color:var(--ink)}
+.card{border:0;border-radius:22px;background:var(--t1)}
+.card:nth-child(4n+2){background:var(--t2)}.card:nth-child(4n+3){background:var(--t3)}.card:nth-child(4n){background:var(--t4)}
+.card .big,.card span.cnt{color:var(--ink)}
+.btn,.pform button[type=submit],.pform input[type=file]::file-selector-button{background:var(--btn);border-color:var(--btn);color:var(--on);border-radius:16px}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+input,textarea,select{border-radius:16px}
+.post,.pform,.navrow,.opts button,.votes button,#settings footer{border-radius:20px}
+.views{background:var(--surface)}
+:root[data-theme="dark"] .checker a,:root[data-theme="dark"] .hero a{color:var(--cyan)}
